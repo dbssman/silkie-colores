@@ -83,7 +83,7 @@ Edita `content/razas.js` y añade un objeto a `data.registry`. Esquema completo:
 },
 ```
 
-- **Grupos:** se muestran como chips de filtro; se definen en `data.registryGroups`.
+- **Grupos:** se muestran como chips con recuento y, al ver «Todas», como secciones con título (el orden es el de `data.registryGroups`); se definen en `data.registryGroups`. El buscador del Registro indexa automáticamente nombre, alias, descripción, badges, howTo, facts, variantes y avisos.
 - **Fotos:** se asocian por `id` (ver sección 4). Si hay varias, la ficha muestra la primera y una galería con miniaturas.
 - **Enlaces internos:** `links` admite cualquier pestaña (`colores`, `cruzar`, `conseguir`, `plumaje`, `registro`, `guia`) y `registro-egg` (hace scroll a la calculadora de huevos).
 - **Calculadora de huevos:** los tipos de progenitor están en `data.eggTypes` (`O`: alelos `'O' | 'o'`; `brown`: intensidad 0–3). El motor `eggCross()` está en `genetics.js`; los textos de la guía de huevos, en `data.eggGuide`.

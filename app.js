@@ -16,6 +16,10 @@
   (D.registry || []).forEach((e) => { registryById[e.id] = e; });
 
   const TABS = ['colores', 'cruzar', 'conseguir', 'plumaje', 'registro', 'guia'];
+  const SUBTABS = ['colores', 'cruzar', 'conseguir', 'plumaje'];
+  const PRIMARY = ['sedosa', 'registro', 'guia'];
+  const PRIMARY_OF = { colores: 'sedosa', cruzar: 'sedosa', conseguir: 'sedosa', plumaje: 'sedosa', registro: 'registro', guia: 'guia' };
+  let lastSilkieTab = 'colores';
   const DOC_TITLES = {
     colores: 'Colores de la sedosa · Registro de gallinas',
     cruzar: 'Cruzar colores de sedosa · Registro de gallinas',
@@ -59,6 +63,7 @@
     plumageB: 'sedosa',
     plumageF2: false,
     registryFilter: 'todos',
+    registrySearch: '',
     registryOpenId: null,
     eggA: 'marron-oscuro',
     eggB: 'azul-het',
@@ -244,24 +249,53 @@
     opts = opts || {};
     if (!TABS.includes(tab)) tab = 'colores';
     state.tab = tab;
-    $$('.tab').forEach((b) => {
+    if (SUBTABS.includes(tab)) lastSilkieTab = tab;
+    const primary = PRIMARY_OF[tab];
+    /* Nivel 1: Sedosa · Registro · Genética 101 */
+    $$('#tabs .tab').forEach((b) => {
+      const on = b.dataset.primary === primary;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    /* Nivel 2: herramientas de la sedosa */
+    $$('#subtabs .subtab').forEach((b) => {
       const on = b.dataset.tab === tab;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
       b.tabIndex = on ? 0 : -1;
     });
-    $$('.panel').forEach((p) => {
-      const on = p.id === 'panel-' + tab;
-      p.classList.toggle('is-active', on);
-      p.hidden = !on;
+    /* Envoltorios principales */
+    const primaryPanels = { sedosa: 'panel-sedosa', registro: 'panel-registro', guia: 'panel-guia' };
+    Object.keys(primaryPanels).forEach((k) => {
+      const el = document.getElementById(primaryPanels[k]);
+      if (!el) return;
+      const on = k === primary;
+      el.classList.toggle('is-active', on);
+      el.hidden = !on;
+    });
+    /* Subpaneles de la sedosa */
+    SUBTABS.forEach((t) => {
+      const el = document.getElementById('panel-' + t);
+      if (!el) return;
+      const on = t === tab;
+      el.classList.toggle('is-active', on);
+      el.hidden = !on;
     });
     document.title = DOC_TITLES[tab] || DOC_TITLES.colores;
     if (!opts.keepUrl) syncUrl(opts.push ? 'push' : 'replace');
     if (opts.focus) {
-      const active = $('.tab[data-tab="' + tab + '"]');
-      if (active) active.focus({ preventScroll: true });
+      let focusEl;
+      if (opts.primaryFocus) focusEl = $('#tabs .tab[data-primary="' + primary + '"]');
+      else if (SUBTABS.includes(tab)) focusEl = $('#subtabs .subtab[data-tab="' + tab + '"]');
+      else focusEl = $('#tabs .tab[data-primary="' + primary + '"]');
+      if (focusEl) focusEl.focus({ preventScroll: true });
     }
     if (!opts.keepScroll) window.scrollTo(0, 0);
+  }
+  function goPrimary(primary, opts) {
+    const target = primary === 'sedosa' ? (lastSilkieTab || 'colores') : primary;
+    setTab(target, Object.assign({ push: true }, opts || {}));
   }
   function applyLocation() {
     const p = parseHash(location.hash);
@@ -319,8 +353,10 @@
       });
       return;
     }
+    const counts = { todos: D.colors.length };
+    D.colors.forEach((c) => { counts[c.group] = (counts[c.group] || 0) + 1; });
     host.innerHTML = D.groups.map((g) =>
-      '<button type="button" class="chip' + (state.filter === g.id ? ' is-active' : '') + '" data-filter="' + g.id + '" aria-pressed="' + (state.filter === g.id) + '">' + esc(g.label) + '</button>'
+      '<button type="button" class="chip' + (state.filter === g.id ? ' is-active' : '') + '" data-filter="' + g.id + '" aria-pressed="' + (state.filter === g.id) + '">' + esc(g.label) + ' <span class="chip-count">' + (counts[g.id] || 0) + '</span></button>'
     ).join('');
   }
 
@@ -377,9 +413,14 @@
       grid.innerHTML = '<div class="callout soft empty-state"><p>No hay colores ' + (bits.join(' ') || 'con esos criterios') +
         '. Prueba con otros términos' + (state.filter !== 'todos' ? ' o quita el filtro' : '') + '.</p>' +
         '<button type="button" class="btn ghost small" data-clear-filters>Limpiar filtros y búsqueda</button></div>';
+      const liveEmpty = $('#color-live');
+      if (liveEmpty) liveEmpty.textContent = 'No hay colores con esos criterios.';
       return;
     }
-    grid.innerHTML = list.map(cardHTML).join('');
+    /* Rejilla única y fluida (las categorías se filtran con los chips, que muestran su recuento). */
+    grid.innerHTML = '<div class="color-grid">' + list.map(cardHTML).join('') + '</div>';
+    const live = $('#color-live');
+    if (live) live.textContent = list.length + (list.length === 1 ? ' color mostrado.' : ' colores mostrados.');
   }
 
   const dialog = $('#color-dialog');
@@ -1138,19 +1179,50 @@
       });
       return;
     }
+    const counts = { todos: (D.registry || []).length };
+    (D.registry || []).forEach((e) => { counts[e.group] = (counts[e.group] || 0) + 1; });
     host.innerHTML = (D.registryGroups || []).map((g) =>
-      '<button type="button" class="chip' + (state.registryFilter === g.id ? ' is-active' : '') + '" data-reg-filter="' + g.id + '" aria-pressed="' + (state.registryFilter === g.id) + '">' + esc(g.label) + '</button>'
+      '<button type="button" class="chip' + (state.registryFilter === g.id ? ' is-active' : '') + '" data-reg-filter="' + g.id + '" aria-pressed="' + (state.registryFilter === g.id) + '">' + esc(g.label) + ' <span class="chip-count">' + (counts[g.id] || 0) + '</span></button>'
     ).join('');
+  }
+  function registrySearchBlob(e) {
+    const f = e.facts || {};
+    return norm([
+      e.name, e.aliases, e.tagline, e.description, (e.badges || []).join(' '), (e.howTo || []).join(' '),
+      Object.keys(f).map((k) => f[k]).join(' '), e.gotcha || '', (e.variants || []).join(' '),
+    ].join(' '));
   }
   function renderRegistryGrid() {
     const host = $('#registry-grid');
     if (!host) return;
-    const list = (D.registry || []).filter((e) => state.registryFilter === 'todos' || e.group === state.registryFilter);
+    const q = norm(state.registrySearch.trim());
+    const list = (D.registry || []).filter((e) => {
+      if (state.registryFilter !== 'todos' && e.group !== state.registryFilter) return false;
+      return !q || registrySearchBlob(e).includes(q);
+    });
     if (!list.length) {
-      host.innerHTML = '<div class="callout soft empty-state"><p>No hay fichas en esta categoría.</p><button type="button" class="btn ghost small" data-reg-clear>Ver todas</button></div>';
+      const gLabel = (D.registryGroups.find((g) => g.id === state.registryFilter) || {}).label || 'Todas';
+      const bits = [];
+      if (state.registryFilter !== 'todos') bits.push('del grupo «' + esc(gLabel) + '»');
+      if (state.registrySearch.trim()) bits.push('que coincidan con «' + esc(state.registrySearch.trim()) + '»');
+      host.innerHTML = '<div class="callout soft empty-state"><p>No hay fichas ' + (bits.join(' ') || 'con esos criterios') +
+        '. Prueba con otros términos' + (state.registryFilter !== 'todos' ? ' o quita el filtro' : '') + '.</p>' +
+        '<button type="button" class="btn ghost small" data-reg-clear>Limpiar filtros y búsqueda</button></div>';
       return;
     }
-    host.innerHTML = list.map(registryCardHTML).join('');
+    const regLive = $('#registry-live');
+    if (regLive) regLive.textContent = list.length + (list.length === 1 ? ' ficha mostrada.' : ' fichas mostradas.');
+    if (state.registryFilter === 'todos' && !q) {
+      host.innerHTML = (D.registryGroups || []).filter((g) => g.id !== 'todos').map((g) => {
+        const items = list.filter((e) => e.group === g.id);
+        if (!items.length) return '';
+        return '<section class="group-block" aria-label="' + esc(g.label) + '"><div class="group-head"><h3 class="group-title">' + esc(g.label) + '</h3>' +
+          '<span class="group-count">' + items.length + (items.length === 1 ? ' ficha' : ' fichas') + '</span></div>' +
+          '<div class="color-grid">' + items.map(registryCardHTML).join('') + '</div></section>';
+      }).join('');
+    } else {
+      host.innerHTML = '<div class="color-grid">' + list.map(registryCardHTML).join('') + '</div>';
+    }
   }
   function registryMediaHTML(e) {
     const photos = registryPhotos(e);
@@ -1357,15 +1429,15 @@
 
     $('#guide-content').innerHTML = '<div class="guide-grid">' +
 
-      '<article class="guide-card"><h3>Cómo leer las fórmulas</h3><ul class="clean">' +
+      '<article class="guide-card" id="guia-lectura"><h3>Cómo leer las fórmulas</h3><ul class="clean">' +
         gd.reading.map((x) => '<li>' + x + '</li>').join('') +
       '</ul><div class="callout soft"><strong>Atajo de esta web:</strong> si un gen no cambia el color, no aparece en la fórmula (salvo E, que siempre se muestra). Un negro puro es simplemente <code>E/E</code>.</div></article>' +
 
-      '<article class="guide-card span2"><h3>' + white.title + '</h3><p>' + white.intro + '</p>' +
+      '<article class="guide-card span2" id="guia-blanco"><h3>' + white.title + '</h3><p>' + white.intro + '</p>' +
         '<div class="table-scroll" tabindex="0" role="region" aria-label="Comparativa entre blanco recesivo y blanco dominante"><table class="compare-table white-table"><colgroup><col style="width:20%"><col style="width:39%"><col style="width:41%"></colgroup><tbody>' + whiteRows + '</tbody></table></div>' +
         '<div class="callout soft">' + white.note + '</div></article>' +
 
-      '<article class="guide-card wide"><h3>' + paint.title + '</h3><p>' + paint.intro + '</p>' +
+      '<article class="guide-card wide" id="guia-paint"><h3>' + paint.title + '</h3><p>' + paint.intro + '</p>' +
         '<div class="guide-grid" style="gap:14px;margin-top:12px">' +
           paint.sections.map((sec) =>
             '<div><h4>' + sec.heading + '</h4><ul class="clean">' + sec.items.map((x) => '<li>' + x + '</li>').join('') + '</ul></div>'
@@ -1375,16 +1447,16 @@
         '<h4>Parecidos que no son lo mismo</h4><div class="lookalike-grid">' + lookalikes + '</div>' +
       '</article>' +
 
-      '<article class="guide-card"><h3>' + sl.title + '</h3><ul class="clean">' +
+      '<article class="guide-card" id="guia-sexo"><h3>' + sl.title + '</h3><ul class="clean">' +
         sl.items.map((x) => '<li>' + x + '</li>').join('') +
       '</ul></article>' +
 
-      '<article class="guide-card span2"><h3>Los genes de la sedosa</h3>' +
+      '<article class="guide-card span2" id="guia-genes"><h3>Los genes de la sedosa</h3>' +
         '<div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de genes de la sedosa"><table class="compare-table genes-table"><thead><tr><th>Gen</th><th>Herencia</th><th>Qué hace</th></tr></thead><tbody>' + genesRows + '</tbody></table></div>' +
         '<h4>Modificadores de colores complejos</h4><div class="gene-chip-list">' + extraChips + '</div>' +
         '<div class="callout soft">' + gd.extraNote + '</div></article>' +
 
-      '<article class="guide-card wide"><h3>' + D.plumage.guide.title + '</h3><p>' + D.plumage.guide.intro + '</p>' +
+      '<article class="guide-card wide" id="guia-plumaje"><h3>' + D.plumage.guide.title + '</h3><p>' + D.plumage.guide.intro + '</p>' +
         '<div class="guide-grid" style="gap:14px;margin-top:12px">' +
           D.plumage.guide.sections.map((sec) =>
             '<div><h4>' + sec.heading + '</h4><ul class="clean">' + sec.items.map((x) => '<li>' + x + '</li>').join('') + '</ul></div>'
@@ -1393,13 +1465,13 @@
         '<div class="callout soft">' + D.plumage.guide.note + ' <button type="button" class="link-btn solid" data-goto-tab="plumaje">Abrir la calculadora de plumaje →</button></div>' +
       '</article>' +
 
-      '<article class="guide-card wide"><h3>' + D.eggGuide.title + '</h3><p>' + D.eggGuide.intro + '</p><ul class="clean">' +
+      '<article class="guide-card wide" id="guia-huevos"><h3>' + D.eggGuide.title + '</h3><p>' + D.eggGuide.intro + '</p><ul class="clean">' +
         D.eggGuide.bullets.map((x) => '<li>' + x + '</li>').join('') +
       '</ul><div class="callout soft">' + D.eggGuide.note + ' <a class="link-btn solid" href="#registro">Ir al registro y a la calculadora →</a></div></article>' +
 
-      '<article class="guide-card wide"><h3>Glosario rápido</h3><dl class="glossary">' + glossaryHTML + '</dl></article>' +
+      '<article class="guide-card wide" id="guia-glosario"><h3>Glosario rápido</h3><dl class="glossary">' + glossaryHTML + '</dl></article>' +
 
-      '<article class="guide-card wide"><h3>Fuentes y lecturas</h3><div class="source-list">' + sourcesHTML + '</div></article>' +
+      '<article class="guide-card wide" id="guia-fuentes"><h3>Fuentes y lecturas</h3><div class="source-list">' + sourcesHTML + '</div></article>' +
       creditsSectionHTML() +
 
       '</div>';
@@ -1427,22 +1499,42 @@
   }
 
   function bind() {
-    // Pestañas (clic + teclado)
+    // Navegación nivel 1: Sedosa · Registro · Genética 101
     $('#tabs').addEventListener('click', (e) => {
       const b = e.target.closest('.tab');
-      if (b) setTab(b.dataset.tab, { push: true });
+      if (b) goPrimary(b.dataset.primary);
     });
     $('#tabs').addEventListener('keydown', (e) => {
-      const idx = TABS.indexOf(state.tab);
+      const cur = PRIMARY_OF[state.tab];
+      const idx = PRIMARY.indexOf(cur);
       let ni = null;
-      if (e.key === 'ArrowRight') ni = (idx + 1) % TABS.length;
-      else if (e.key === 'ArrowLeft') ni = (idx - 1 + TABS.length) % TABS.length;
+      if (e.key === 'ArrowRight') ni = (idx + 1) % PRIMARY.length;
+      else if (e.key === 'ArrowLeft') ni = (idx - 1 + PRIMARY.length) % PRIMARY.length;
       else if (e.key === 'Home') ni = 0;
-      else if (e.key === 'End') ni = TABS.length - 1;
+      else if (e.key === 'End') ni = PRIMARY.length - 1;
       if (ni === null) return;
       e.preventDefault();
-      setTab(TABS[ni], { push: true, focus: true });
+      goPrimary(PRIMARY[ni], { focus: true, primaryFocus: true });
     });
+    // Navegación nivel 2: herramientas de la sedosa
+    const subtabsNav = $('#subtabs');
+    if (subtabsNav) {
+      subtabsNav.addEventListener('click', (e) => {
+        const b = e.target.closest('.subtab');
+        if (b) setTab(b.dataset.tab, { push: true });
+      });
+      subtabsNav.addEventListener('keydown', (e) => {
+        const idx = SUBTABS.indexOf(state.tab);
+        let ni = null;
+        if (e.key === 'ArrowRight') ni = (idx + 1) % SUBTABS.length;
+        else if (e.key === 'ArrowLeft') ni = (idx - 1 + SUBTABS.length) % SUBTABS.length;
+        else if (e.key === 'Home') ni = 0;
+        else if (e.key === 'End') ni = SUBTABS.length - 1;
+        if (ni === null) return;
+        e.preventDefault();
+        setTab(SUBTABS[ni], { push: true, focus: true });
+      });
+    }
     window.addEventListener('popstate', applyLocation);
     window.addEventListener('hashchange', applyLocation);
     document.addEventListener('click', (e) => {
@@ -1450,6 +1542,20 @@
       if (!g) return;
       if (regDialog && regDialog.open) { state.registryOpenId = null; regDialog.close(); }
       setTab(g.dataset.gotoTab, { push: true, focus: true });
+    });
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-scroll-egg]');
+      if (!b) return;
+      if (regDialog && regDialog.open) {
+        state.registryOpenId = null;
+        regDialog.close();
+        syncUrl('replace');
+      }
+      const egg = $('#egg-calc');
+      if (!egg) return;
+      egg.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+      const h = egg.querySelector('h3');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
     });
 
     const footerCredits = $('#footer-credits');
@@ -1593,11 +1699,21 @@
         renderRegistryGrid();
       });
     }
+    const regSearch = $('#registry-search');
+    if (regSearch) {
+      regSearch.addEventListener('input', (e) => {
+        state.registrySearch = e.target.value;
+        renderRegistryGrid();
+      });
+    }
     const regGrid = $('#registry-grid');
     if (regGrid) {
       regGrid.addEventListener('click', (e) => {
         if (e.target.closest('[data-reg-clear]')) {
           state.registryFilter = 'todos';
+          state.registrySearch = '';
+          const input = $('#registry-search');
+          if (input) { input.value = ''; input.focus(); }
           renderRegistryFilters();
           renderRegistryGrid();
           return;
@@ -1631,13 +1747,6 @@
           }
           return;
         }
-        if (e.target.closest('[data-scroll-egg]')) {
-          state.registryOpenId = null;
-          regDialog.close();
-          syncUrl('replace');
-          const egg = $('#egg-calc');
-          if (egg) egg.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-        }
       });
       regDialog.addEventListener('close', () => {
         if (state.registryOpenId) {
@@ -1646,6 +1755,28 @@
         }
       });
     }
+    // Índice de la guía
+    const toc = $('#guide-toc');
+    if (toc) {
+      toc.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-guide-jump]');
+        if (!b) return;
+        const el = document.getElementById(b.dataset.guideJump);
+        if (!el) return;
+        el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+        const h = el.querySelector('h3');
+        if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      });
+    }
+    // Volver arriba
+    const toTop = $('#to-top');
+    if (toTop) {
+      const onScroll = () => { toTop.hidden = window.scrollY < 700; };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+      toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: scrollBehavior() }));
+    }
+
     const eggA = $('#egg-A'), eggB = $('#egg-B');
     if (eggA && eggB) {
       const onEggChange = () => {
@@ -1686,6 +1817,20 @@
     });
   }
 
+  function renderHeroStats() {
+    const host = $('#hero-stats');
+    if (!host) return;
+    const imgs = window.SILKIE_IMAGES || {};
+    const photoCount = Object.values(imgs).reduce((n, v) => n + (Array.isArray(v) ? v.length : 1), 0);
+    const items = [
+      [D.colors.length, 'capas de sedosa'],
+      [D.registry.length, 'fichas de registro'],
+      [photoCount, 'fotos'],
+      [D.sources.length, 'fuentes'],
+    ];
+    host.innerHTML = items.map(([n, l]) => '<li><strong>' + n + '</strong> ' + l + '</li>').join('');
+  }
+
   function init() {
     const loc = parseHash(location.hash);
     state.tab = loc.tab;
@@ -1711,6 +1856,7 @@
     renderRegistryFilters();
     renderRegistryGrid();
     buildEggCalc();
+    renderHeroStats();
     bind();
     setTab(loc.tab, { keepScroll: true, keepUrl: true });
     if (loc.rid) openRegistryEntry(loc.rid, { keepUrl: true });

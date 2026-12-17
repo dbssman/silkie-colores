@@ -985,3 +985,92 @@ button.lookalike-media:hover img { transform: scale(1.05); }
   .reg-egg { width: 60px; height: 76px; }
   .reg-dialog-cover { aspect-ratio: 16 / 9; }
 }
+
+/* ==========================================================================
+   Estructura 2 niveles, cabecera, secciones agrupadas, índice y volver arriba
+   ========================================================================== */
+.tab-hint {
+  display: inline; margin-left: 6px;
+  font-size: 11px; font-weight: 500; opacity: .68; letter-spacing: .01em;
+}
+.tab.is-active .tab-hint { opacity: .62; }
+
+.hero-stats {
+  display: flex; flex-wrap: wrap; gap: 6px 20px;
+  margin: 14px 0 0; padding: 0; list-style: none;
+  color: rgba(252, 243, 235, .74); font-size: 12.5px;
+}
+.hero-stats li { display: inline-flex; align-items: baseline; gap: 5px; }
+.hero-stats strong { color: #f6cf9a; font-size: 15px; font-weight: 750; }
+
+/* Navegación secundaria dentro de Sedosa */
+.subtabs {
+  display: flex; flex-wrap: wrap; gap: 4px;
+  width: fit-content; max-width: 100%;
+  padding: 4px; margin: 0 0 20px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 8px 20px -18px rgba(60, 30, 30, .45);
+}
+.subtab {
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  padding: 8px 14px; border-radius: 10px;
+  font-family: var(--font-body); font-size: 13.5px; font-weight: 650; color: #5b4d45;
+  transition: background .16s, color .16s;
+}
+.subtab:hover { background: #f5eee4; color: var(--plum); }
+.subtab.is-active { background: var(--plum); color: #fff8f1; box-shadow: 0 6px 14px -8px rgba(111, 38, 70, .6); }
+
+/* Secciones agrupadas (Colores y Registro) */
+.grouped-grid { display: flex; flex-direction: column; gap: 24px; }
+.group-block { min-width: 0; }
+.group-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 10px; }
+.group-title { margin: 0; font-family: var(--font-display); font-size: clamp(20px, 2.4vw, 25px); line-height: 1.15; color: var(--ink); }
+.group-count { font-size: 12px; font-weight: 650; color: var(--muted); letter-spacing: .02em; }
+.grouped-grid > .empty-state { margin: 0; }
+
+.chip-count { font-size: 11px; font-weight: 700; opacity: .6; margin-left: 3px; font-variant-numeric: tabular-nums; }
+.chip.is-active .chip-count { opacity: .85; }
+
+/* Índice de la guía */
+.toc {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 0 0 18px; padding: 10px;
+  background: #f1eadf; border: 1px solid #e5dacb; border-radius: 14px;
+}
+.toc-btn {
+  appearance: none; cursor: pointer;
+  padding: 6px 11px; border-radius: 999px;
+  border: 1px solid #e2d5c4; background: var(--card);
+  font-family: var(--font-body); font-size: 12.5px; font-weight: 600; color: #4b3f39;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.toc-btn:hover { border-color: var(--plum); color: var(--plum); background: #fff; }
+.guide-card { scroll-margin-top: 18px; }
+.guide-card h3[tabindex="-1"]:focus { outline: 2px solid var(--plum); outline-offset: 4px; border-radius: 4px; }
+
+/* Volver arriba */
+.to-top {
+  position: fixed; right: 18px; bottom: 18px; z-index: 60;
+  width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .25);
+  background: var(--plum); color: #fff8f1; font-size: 20px; font-weight: 700; line-height: 1;
+  box-shadow: 0 12px 26px -12px rgba(40, 20, 20, .65);
+  transition: background .15s, transform .15s;
+}
+.to-top:hover { background: var(--plum-dark); transform: translateY(-2px); }
+
+@media (max-width: 640px) {
+  .tab-hint { display: none; }
+  .hero-stats { gap: 4px 14px; font-size: 11.5px; margin-top: 10px; }
+  .hero-stats strong { font-size: 13.5px; }
+}
+@media (max-width: 700px) {
+  .subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100%; padding: 4px; border-radius: 14px; }
+  .subtab { width: 100%; padding: 8px 10px; font-size: 12.5px; }
+}
+@media (pointer: coarse) {
+  .subtab, .toc-btn, .to-top { min-height: 40px; }
+}
+
+.quick-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: -4px 0 16px; }
+.quick-note { font-size: 12.5px; color: var(--muted); }

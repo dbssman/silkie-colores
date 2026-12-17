@@ -25,14 +25,24 @@ No usa frameworks, ni CDN, ni fuentes externas: solo HTML, CSS y JavaScript clá
 
 ## Qué incluye
 
-| Pestaña | Para qué sirve |
+La navegación tiene **dos niveles**: arriba **Sedosa · Registro · Genética 101**, y dentro de **Sedosa** las herramientas **Colores · Cruzar colores · Conseguir un color · Plumaje**. Los enlaces profundos (`#colores`, `#cruzar/…`, `#plumaje/…`, `#registro/…`, `#guia`) siguen funcionando igual.
+
+| Sección | Para qué sirve |
 |---|---|
-| **Colores** | 17 fichas de capas/colores de la sedosa, con foto de ejemplo (cuando existe una foto libre verificada) o muestra de color: negro, blanco recesivo, blanco dominante, azul, splash, gris perla (perlgrau), chocolate, cuco, moteado, paint/dálmata, paint few-spot, perdiz, perdiz plateada, mauve, buff, rojo y mille fleur. |
-| **Cruzar** | Calculadora gallo ♂ × gallina ♀ para los colores de la sedosa: probabilidades por huevo, genotipos posibles con su porcentaje y portadores, notas por sexo (genes Z), desglose gen a gen, F1 → F2 con deshacer y edición avanzada del genotipo. |
-| **Conseguir un color** | Eliges el color objetivo y ves las parejas que lo producen (ordenadas con criterio de criador), con probabilidad, «≈ N huevos para 90 %», portadores y guía cuando no hay parejas directas. |
-| **Plumaje** | Variantes de plumaje de la sedosa: **rizada** (frizzle, `F`, KRT75, dominancia incompleta) y **satin** (pluma lisa, `H/_`, con el plumaje sedoso recesivo `h`/PDSS2). Fichas, avisos (doble rizada `F/F`) y calculadora de plumaje (F1 + F2). |
-| **Registro** | 18 fichas de otras gallinas/tipos en 4 grupos (**Huevos de color**, **Razas puras**, **Camperas e híbridos**, **Ornamento y variantes**), con datos, descripción, **cómo obtenerla / criarla**, variantes, avisos, enlace a la ficha original de **Avícola Premium** cuando existe y fotos. Incluye **calculadora de huevos de color** (base azul `O` + intensidad de marrón). |
+| **Sedosa › Colores** | 17 fichas de capas/colores de la sedosa, con foto de ejemplo (cuando existe una foto libre verificada) o muestra de color: negro, blanco recesivo, blanco dominante, azul, splash, gris perla (perlgrau), chocolate, cuco, moteado, paint/dálmata, paint few-spot, perdiz, perdiz plateada, mauve, buff, rojo y mille fleur. |
+| **Sedosa › Cruzar colores** | Calculadora gallo ♂ × gallina ♀ para los colores de la sedosa: probabilidades por huevo, genotipos posibles con su porcentaje y portadores, notas por sexo (genes Z), desglose gen a gen, F1 → F2 con deshacer y edición avanzada del genotipo. |
+| **Sedosa › Conseguir un color** | Eliges el color objetivo y ves las parejas que lo producen (ordenadas con criterio de criador), con probabilidad, «≈ N huevos para 90 %», portadores y guía cuando no hay parejas directas. |
+| **Sedosa › Plumaje** | Variantes de plumaje de la sedosa: **rizada** (frizzle, `F`, KRT75, dominancia incompleta) y **satin** (pluma lisa, `H/_`, con el plumaje sedoso recesivo `h`/PDSS2). Fichas, avisos (doble rizada `F/F`) y calculadora de plumaje (F1 + F2). |
+| **Registro** | 18 fichas de otras gallinas/tipos agrupadas en **Huevos de color**, **Razas puras**, **Camperas e híbridos** y **Ornamento y variantes**, con buscador, filtros con recuento, datos, descripción, **cómo obtenerla / criarla**, variantes, avisos, enlace a la ficha original de **Avícola Premium** cuando existe y fotos. Incluye **calculadora de huevos de color** (base azul `O` + intensidad de marrón). |
 | **Genética 101** | Cómo leer las fórmulas, blanco dominante vs recesivo, paint, genes ligados al sexo, plumaje, huevos de color, tabla de genes, modificadores, glosario, **48 fuentes** y créditos de las fotos. |
+
+### Detalles útiles de la interfaz
+
+- **Cabecera:** resumen dinámico (capas de sedosa · fichas de registro · fotos · fuentes) y pestañas principales con subtítulo; en móvil las herramientas de Sedosa se reparten en dos filas.
+- **Colores:** filtros con recuento, buscador y rejilla fluida. **Registro:** buscador, filtros con recuento y secciones con título por grupo cuando ves «Todas».
+- **Guía con índice:** los botones superiores de Genética 101 saltan a cada bloque (fórmulas, blanco, paint, sexo, genes, plumaje, huevos, glosario, fuentes, créditos).
+- **Volver arriba:** botón flotante «↑» tras 700 px de scroll.
+- **Enlaces profundos:** `#cruzar/chocolate/negro`, `#conseguir/paint`, `#plumaje/rizada/satin`, `#registro/olive-egger`, `#guia`.
 
 ### Registro: qué hay y de dónde sale
 
@@ -144,7 +154,7 @@ Los informes internos de revisión (fact-check, UX, fotos) están en `research/`
 
 - **GitHub Pages (principal):** sirve la rama `main` en la raíz; se reconstruye automáticamente con cada push. URL: https://dbssman.github.io/silkie-colores/. `og:url` y `og:image` apuntan aquí.
 - **Railway (opcional):** proyecto `silkie-colores`, servicio `web`, construido con el `Dockerfile` (nginx:alpine). Verificado que pertenece a la cuenta/workspace **privado** del propietario (usuario `dbssman`, workspace `Dennis R. Bosmans's Projects`). Si un push a `main` no relanza el despliegue, hay que lanzar un redeploy (`latestCommit`) o reconectar la fuente; o simplemente dejar de usarlo: **GitHub Pages es suficiente** para este sitio.
-- Los recursos CSS/JS llevan `?v=20261218a` para romper la caché al actualizar.
+- Los recursos CSS/JS llevan `?v=20261218b` para romper la caché al actualizar.
 
 ## Verificación realizada (diciembre de 2026)
 
