@@ -112,11 +112,12 @@ Detalles completos y ejemplos en [`CONTENT.md`](CONTENT.md).
 
 ## Fotos y licencias
 
-- **23 fotos en 18 ids**, todas de **Wikimedia Commons** con licencias **CC0, dominio público, CC BY 1.0/2.0 o CC BY-SA 3.0/4.0**:
-  - **13 fotos para 11 colores de sedosa** (negro, blanco recesivo ×2, blanco dominante, azul, splash, gris perla, cuco, paint, perdiz, buff ×2 y rojo).
-  - **10 fotos para 7 fichas del Registro**: Oliver egger ×2 (huevos oliva + gallina tipo Easter egger), Holandesa enana ×2, Araucana (huevos), Ameraucana, Ayam Cemani ×2, Castellana negra y Sussex campera. La ficha de Sedosa de Japón reutiliza la foto del blanco recesivo (`imgKey`).
+- **43 fotos en 24 ids**, todas de **Wikimedia Commons** (una selección inicial de Cuco vino de Flickr y se descartó por dudosa) con licencias **CC0, dominio público, CC BY 1.0/2.0/3.0/4.0 o CC BY-SA 2.0/3.0/4.0**:
+  - **20 fotos para 12 colores de sedosa**: negro ×2, blanco recesivo ×2, blanco dominante, azul ×2, splash, gris perla ×2, cuco, chocolate, paint, perdiz ×2, buff ×3 y rojo ×2. La foto de **chocolate** procede de un archivo titulado solo «silkie» cuyo plumaje marrón uniforme encaja con chocolate; la nota de la ficha avisa de que la variedad no está verificada en origen.
+  - **23 fotos para 12 fichas del Registro**: Oliver egger ×3 (huevos oliva + gallina tipo Easter egger + huevos oliva/marrón/verde), Marans ×4 (gallina cuco, Marans negra-cobriza, grupo de cuco y huevos), Holandesa enana ×3, Ayam Cemani ×2, Sussex campera ×2 (Light y Speckled), Ameraucana ×2, Campera blue max ×2 (huevos azules ilustrativos), Campera green max (huevos verdes ilustrativos), Campera doble yema (huevo de doble yema ilustrativo), Koloriel (pollos de carne ilustrativos), Araucana (huevos) y Castellana negra. La ficha de Sedosa de Japón reutiliza la foto del blanco recesivo (`imgKey`).
 - Cada foto se muestra con su crédito y licencia enlazada en la ficha y en **Genética 101 → Créditos de las fotos**; las obras derivadas de CC BY-SA llevan nota y mantienen la licencia. Las versiones de `assets/img/` están redimensionadas a 400/640/1200 px con `tools/fotos.mjs` (calidad 74/72/70).
-- **Portadas sin foto** (muestra de color CSS o ilustración SVG etiquetada): colores sin foto libre verificada (chocolate liso, moteado, perdiz plateada, mauve, paint few-spot, mille fleur) y fichas del registro sin foto verificada (camperas blue/green max, doble yema, biblue, campera eco, Koloriel, Marans, Zombie); Silkie satin y Silkie freezer usan las ilustraciones SVG de plumaje. No se usan las imágenes con copyright de la tienda de Avícola Premium.
+- **Fotos ilustrativas marcadas como tales** (en `alt` y en la nota de la ficha): huevos azules/verdes y doble yema para las camperas de Avícola Premium, y pollos de carne para Koloriel; no son las estirpes comerciales exactas. No se usan las imágenes con copyright de la tienda de Avícola Premium.
+- **Portadas sin foto** (muestra de color CSS o ilustración SVG etiquetada): colores sin foto libre verificada (moteado, perdiz plateada, mauve, paint few-spot, mille fleur) y fichas del registro sin foto verificada (biblue, campera eco, Zombie); Silkie satin y Silkie freezer usan las ilustraciones SVG de plumaje.
 - Las fotos son ilustrativas: el tono exacto varía con la línea, la edad, la muda, la alimentación y la luz.
 
 ## Estructura de archivos
@@ -154,7 +155,7 @@ Los informes internos de revisión (fact-check, UX, fotos) están en `research/`
 
 - **GitHub Pages (principal):** sirve la rama `main` en la raíz; se reconstruye automáticamente con cada push. URL: https://dbssman.github.io/silkie-colores/. `og:url` y `og:image` apuntan aquí.
 - **Railway (opcional):** proyecto `silkie-colores`, servicio `web`, construido con el `Dockerfile` (nginx:alpine). Verificado que pertenece a la cuenta/workspace **privado** del propietario (usuario `dbssman`, workspace `Dennis R. Bosmans's Projects`). Si un push a `main` no relanza el despliegue, hay que lanzar un redeploy (`latestCommit`) o reconectar la fuente; o simplemente dejar de usarlo: **GitHub Pages es suficiente** para este sitio.
-- Los recursos CSS/JS llevan `?v=20261218b` para romper la caché al actualizar.
+- Los recursos CSS/JS llevan `?v=20261218c` para romper la caché al actualizar.
 
 ## Verificación realizada (diciembre de 2026)
 
@@ -163,7 +164,7 @@ Los informes internos de revisión (fact-check, UX, fotos) están en `research/`
   - Plumaje: 6 tipos; **36 cruces** (6 × 6) suman 100 % en F1 y F2.
   - Huevos de color: 7 tipos; **49 cruces** (7 × 7) suman 100 % en base azul / no azul.
   - Registro: 18 fichas, 5 grupos, 48 fuentes, 18 términos de glosario; todas las fotos referenciadas existen y usan licencias válidas.
-- **Navegador:** probado en escritorio y móvil (390 px sin desbordes): 6 pestañas, filtros del registro, fichas y galerías, deep links (`#registro/olive-egger`, `#registro/holandesa-enana`, `#plumaje/rizada/satin`), enlaces internos desde las fichas, calculadora de huevos y sin errores de consola.
+- **Navegador:** probado en escritorio y móvil (390 px sin desbordes): navegación en dos niveles (Sedosa con 4 subpestañas · Registro · Genética 101), filtros y buscadores, fichas y galerías (2–4 fotos), deep links (`#registro/olive-egger`, `#registro/holandesa-enana`, `#plumaje/rizada/satin`), índice de la guía, calculadoras de plumaje y huevos y sin errores de consola. Todas las fotos cargan (0 rotas).
 - **Fact-check:** revisión de textos de fichas, guía y fuentes contra estándares (SV, BDRG 2024, EE 2026, APA, ABA), artículos de S. van Dort (2012–2025), kippenjungle, Chicken Color Standards, literatura (PMEL17, EDNRB2, TYRP1, SLC45A2, CDKN2A, PDSS2, KRT75, oocyan/EAV-HP) y páginas de Avícola Premium.
 
 ## Fuentes principales
