@@ -64,6 +64,31 @@
     }
     return G.classify(G.genotypeFor(color, sex || 'M'));
   }
+  const IMAGES = window.SILKIE_IMAGES || {};
+  function imagesFor(id) {
+    const v = IMAGES[id];
+    if (!v) return [];
+    return Array.isArray(v) ? v : [v];
+  }
+  function imageFor(id) { return imagesFor(id)[0] || null; }
+  function imgTag(im, opts) {
+    const o = opts || {};
+    const cls = o.cls ? ' class="' + esc(o.cls) + '"' : '';
+    const sizes = o.sizes ? ' sizes="' + esc(o.sizes) + '"' : '';
+    const srcset = im.srcset ? ' srcset="' + esc(im.srcset) + '"' : '';
+    return '<img' + cls + ' src="' + esc(im.src) + '"' + srcset + sizes + ' alt="' + esc(im.alt || '') + '" loading="lazy" decoding="async">';
+  }
+  function creditHTML(im) {
+    const parts = [];
+    if (im.author) {
+      parts.push(im.pageUrl ? '<a href="' + esc(im.pageUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(im.author) + '</a>' : esc(im.author));
+    }
+    if (im.license) {
+      parts.push(im.licenseUrl ? '<a href="' + esc(im.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(im.license) + '</a>' : esc(im.license));
+    }
+    if (im.source) parts.push(esc(im.source));
+    return parts.join(' · ');
+  }
   function colorGenoText(color) {
     if (color.model === 'manual') return color.genotypeText;
     const m = G.fmtGenotype(G.genotypeFor(color, 'M'));
@@ -156,21 +181,30 @@
 
   function cardHTML(c) {
     const ph = phenoOf(c, 'M');
+    const im = imageFor(c.id);
     const actions = c.model === 'manual'
       ? '<button class="link-btn solid" type="button" data-action="open" data-id="' + c.id + '">Ver ficha</button>' +
         '<button class="link-btn" type="button" data-action="target" data-id="' + c.id + '">¿Cómo se consigue?</button>'
       : '<button class="link-btn solid" type="button" data-action="cross" data-id="' + c.id + '">Cruzar →</button>' +
         '<button class="link-btn" type="button" data-action="target" data-id="' + c.id + '">¿Cómo se consigue?</button>' +
         '<button class="link-btn" type="button" data-action="open" data-id="' + c.id + '">Ficha</button>';
+    const cover = im
+      ? '<button type="button" class="card-photo" data-action="open" data-id="' + c.id + '" aria-label="Ver ficha de ' + esc(c.name) + '" title="' + esc(im.credit || '') + '">' +
+          imgTag(im, { sizes: '(max-width: 560px) 92vw, (max-width: 1180px) 45vw, 270px' }) +
+        '</button>'
+      : '<div class="card-cover" aria-hidden="true">' + swatchHTML(ph.swatch, 'xl') + '</div>';
     return '<article class="color-card">' +
-      '<div class="card-top">' + swatchHTML(ph.swatch, 'lg') +
-        '<div><button type="button" class="title-btn" data-action="open" data-id="' + c.id + '">' + esc(c.name) + '</button>' +
-        '<p class="color-alias">' + esc(c.alias) + '</p></div>' +
+      '<div class="card-media">' + cover + '</div>' +
+      '<div class="card-body">' +
+        '<div class="card-top">' + swatchHTML(ph.swatch, 'md') +
+          '<div><button type="button" class="title-btn" data-action="open" data-id="' + c.id + '">' + esc(c.name) + '</button>' +
+          '<p class="color-alias">' + esc(c.alias) + '</p></div>' +
+        '</div>' +
+        '<div class="badges">' + badgesHTML(c) + '</div>' +
+        '<p class="tagline">' + esc(c.tagline) + '</p>' +
+        '<div class="card-geno">' + esc(colorGenoText(c)) + '</div>' +
+        '<div class="card-actions">' + actions + '</div>' +
       '</div>' +
-      '<div class="badges">' + badgesHTML(c) + '</div>' +
-      '<p class="tagline">' + esc(c.tagline) + '</p>' +
-      '<div class="card-geno">' + esc(colorGenoText(c)) + '</div>' +
-      '<div class="card-actions">' + actions + '</div>' +
     '</article>';
   }
 
@@ -191,13 +225,33 @@
 
   const dialog = $('#color-dialog');
   const dialogBody = $('#dialog-body');
+  function dialogPhotoHTML(id) {
+    const photos = imagesFor(id);
+    if (!photos.length) return '';
+    const main = photos[0];
+    let html = '<figure class="dialog-photo">' +
+      '<div class="dialog-photo-main" id="dialog-photo-main">' + imgTag(main, { sizes: '(max-width: 700px) 92vw, 640px' }) + '</div>' +
+      '<figcaption id="dialog-photo-credit">' + creditHTML(main) + '</figcaption>';
+    if (photos.length > 1) {
+      html += '<div class="dialog-thumbs" role="group" aria-label="Más fotos de ejemplo">' +
+        photos.map((p, i) =>
+          '<button type="button" class="dialog-thumb' + (i === 0 ? ' is-active' : '') + '" data-dialog-photo="' + i + '" aria-label="Ver foto ' + (i + 1) + ' de ' + (photos.length) + '" title="' + esc(p.alt || p.credit || '') + '">' +
+            '<img src="' + esc(p.thumb || p.src) + '" alt="" loading="lazy" decoding="async">' +
+          '</button>'
+        ).join('') + '</div>';
+    }
+    html += '</figure>';
+    return html;
+  }
   function openDialog(id) {
     const c = colorById[id];
     if (!c) return;
+    state.dialogColor = id;
     const ph = phenoOf(c, 'M');
     let html = '<div class="dialog-top">' + swatchHTML(ph.swatch, 'xl') +
       '<div><p class="alias">' + esc(c.alias) + '</p><h3 id="dialog-title">' + esc(c.name) + '</h3>' +
       '<div class="badges">' + badgesHTML(c) + '</div></div></div>' +
+      dialogPhotoHTML(id) +
       '<p class="dialog-desc">' + esc(c.description) + '</p>' +
       '<div class="geno-box"><span>Genotipo</span><code>' + esc(colorGenoText(c)) + '</code></div>';
     if (c.model === 'manual') {
@@ -557,8 +611,13 @@
   function renderTarget() {
     const c = colorById[state.target] || colorById.paint;
     const ph = phenoOf(c, 'M');
-    let html = '<div class="target-head">' + swatchHTML(ph.swatch, 'xl') +
-      '<div><p class="alias">' + esc(c.alias) + '</p><h3>' + esc(c.name) + '</h3>' +
+    const im = imageFor(c.id);
+    const mediaHTML = im
+      ? '<div class="target-media">' + imgTag(im, { cls: 'target-photo', sizes: '140px' }) +
+        '<span class="swatch md target-media-chip" style="background:' + ph.swatch + '" aria-hidden="true"></span></div>'
+      : swatchHTML(ph.swatch, 'xl');
+    let html = '<div class="target-head">' + mediaHTML +
+      '<div class="target-head-info"><p class="alias">' + esc(c.alias) + '</p><h3>' + esc(c.name) + '</h3>' +
       '<div class="badges">' + badgesHTML(c) + '</div>' +
       '<p class="geno-line">' + esc(colorGenoText(c)) + '</p></div></div>';
 
@@ -615,6 +674,34 @@
   /* ------------------------------------------------------------------ *
    *  GUÍA
    * ------------------------------------------------------------------ */
+  function creditsSectionHTML() {
+    const groups = [];
+    const byKey = {};
+    D.colors.forEach((c) => {
+      imagesFor(c.id).forEach((im) => {
+        const key = im.src;
+        if (!byKey[key]) {
+          byKey[key] = { im, colors: [] };
+          groups.push(byKey[key]);
+        }
+        byKey[key].colors.push(c.name);
+      });
+    });
+    if (!groups.length) return '';
+    const items = groups.map((g) => {
+      const im = g.im;
+      return '<div class="credit-item">' +
+        '<img src="' + esc(im.thumb || im.src) + '" alt="" loading="lazy" decoding="async">' +
+        '<div class="credit-text"><strong>' + esc(g.colors.join(' · ')) + '</strong>' +
+        '<span>' + creditHTML(im) + '</span>' +
+        (im.note ? '<span class="credit-note">' + esc(im.note) + '</span>' : '') +
+        '</div></div>';
+    }).join('');
+    return '<article class="guide-card wide" id="creditos"><h3>Créditos de las fotos</h3>' +
+      '<p>Todas las fotos de ejemplo son de gallinas sedosas reales y se publican bajo licencias libres que permiten su reutilización con atribución. Cada imagen enlaza a su ficha original y a su licencia. Las fotos son ilustrativas: el tono exacto de un color varía con la línea, la edad, la muda y la luz.</p>' +
+      '<div class="credit-list">' + items + '</div></article>';
+  }
+
   function renderGuide() {
     const gd = D.guide;
     const white = gd.white;
@@ -637,7 +724,12 @@
     ].map((x) => {
       const c = colorById[x.id];
       const ph = phenoOf(c, 'M');
-      return '<div class="lookalike">' + swatchHTML(ph.swatch, '') + '<strong>' + esc(c.name) + '</strong><span>' + esc(x.text) + '</span></div>';
+      const im = imageFor(x.id);
+      const media = im
+        ? '<button type="button" class="lookalike-media" data-guide-color="' + x.id + '" aria-label="Ver ficha de ' + esc(c.name) + '">' +
+            imgTag(im, { sizes: '220px' }) + '</button>'
+        : '<div class="lookalike-media lookalike-media--swatch">' + swatchHTML(ph.swatch, '') + '</div>';
+      return '<div class="lookalike">' + media + '<strong>' + esc(c.name) + '</strong><span>' + esc(x.text) + '</span></div>';
     }).join('');
 
     const genesRows = D.loci.map((l) =>
@@ -679,6 +771,7 @@
         '<div class="callout soft">' + gd.extraNote + '</div></article>' +
 
       '<article class="guide-card wide"><h3>Fuentes y lecturas</h3><div class="source-list">' + sourcesHTML + '</div></article>' +
+      creditsSectionHTML() +
 
       '</div>';
   }
@@ -732,10 +825,29 @@
       }
     });
 
+    // Guía: fotos clicables
+    $('#guide-content').addEventListener('click', (e) => {
+      const g = e.target.closest('[data-guide-color]');
+      if (g) openDialog(g.dataset.guideColor);
+    });
+
     // Diálogo
     $('#dialog-close').addEventListener('click', closeDialog);
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog) closeDialog();
+      const thumb = e.target.closest('[data-dialog-photo]');
+      if (thumb && state.dialogColor) {
+        const photos = imagesFor(state.dialogColor);
+        const im = photos[Number(thumb.dataset.dialogPhoto)];
+        if (im) {
+          const main = $('#dialog-photo-main');
+          const cred = $('#dialog-photo-credit');
+          if (main) main.innerHTML = imgTag(im, { sizes: '(max-width: 700px) 92vw, 640px' });
+          if (cred) cred.innerHTML = creditHTML(im);
+          $$('.dialog-thumb', dialog).forEach((b) => b.classList.toggle('is-active', b === thumb));
+        }
+        return;
+      }
       const btn = e.target.closest('[data-dialog-action]');
       if (!btn) return;
       const action = btn.dataset.dialogAction;

@@ -1,0 +1,1 @@
+window.SILKIE_IMAGES = {};
