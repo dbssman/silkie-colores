@@ -76,7 +76,8 @@
     const cls = o.cls ? ' class="' + esc(o.cls) + '"' : '';
     const sizes = o.sizes ? ' sizes="' + esc(o.sizes) + '"' : '';
     const srcset = im.srcset ? ' srcset="' + esc(im.srcset) + '"' : '';
-    return '<img' + cls + ' src="' + esc(im.src) + '"' + srcset + sizes + ' alt="' + esc(im.alt || '') + '" loading="lazy" decoding="async">';
+    const pos = im.position && im.position !== '50% 50%' ? ' style="object-position:' + esc(im.position) + '"' : '';
+    return '<img' + cls + ' src="' + esc(im.src) + '"' + srcset + sizes + pos + ' alt="' + esc(im.alt || '') + '" loading="lazy" decoding="async">';
   }
   function creditHTML(im) {
     const parts = [];
@@ -789,6 +790,15 @@
       const h = (location.hash || '').replace('#', '');
       if (TABS.includes(h) && h !== state.tab) setTab(h);
     });
+    const footerCredits = $('#footer-credits');
+    if (footerCredits) {
+      footerCredits.addEventListener('click', (e) => {
+        e.preventDefault();
+        setTab('guia', { keepScroll: true });
+        const target = $('#creditos');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
 
     // Filtros y búsqueda
     $('#color-filters').addEventListener('click', (e) => {

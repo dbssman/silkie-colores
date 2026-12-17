@@ -719,6 +719,8 @@ button.lookalike-media:hover img { transform: scale(1.05); }
 .site-footer { margin-top: 34px; border-top: 1px solid var(--line); padding: 22px 0 38px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .footer-inner p { margin: 0; max-width: 880px; }
 .footer-small { margin-top: 6px !important; font-size: 12px; color: #7c6f66; }
+.footer-small a { color: var(--plum); font-weight: 650; text-underline-offset: 2px; }
+.footer-small a:hover { color: var(--plum-dark); }
 
 /* -------------------------------------------------------------------------- Responsive */
 @media (max-width: 900px) {
