@@ -23,6 +23,10 @@
 
   const MANUAL_SW = {
     buff: 'radial-gradient(circle at 32% 26%, #f4dfae 0%, #e3c07d 55%, #c79c57 100%)',
+    'paint-few': [
+      'radial-gradient(circle at 62% 58%, #17161b 0 7%, transparent 7.8%)',
+      'radial-gradient(circle at 32% 26%, #fffdf7 0%, #f5f0e6 62%, #e7dfd0 100%)',
+    ].join(', '),
     rojo: 'radial-gradient(circle at 32% 26%, #d0633f 0%, #b0432a 55%, #8a2e1d 100%)',
     'mille-fleur': [
       'radial-gradient(circle at 28% 28%, #f7f3ea 0 8%, transparent 9%)',
@@ -228,6 +232,8 @@
   }
   function applyLocation() {
     const p = parseHash(location.hash);
+    // Fijar la pestaña destino antes de recalcular: updateCrossResults sincroniza el hash.
+    state.tab = p.tab;
     let changedTarget = false;
     if (p.target && p.target !== state.target) {
       state.target = p.target;
@@ -364,10 +370,10 @@
       '<p class="dialog-desc">' + esc(c.description) + '</p>' +
       '<div class="geno-box"><span>Genotipo</span><code>' + esc(colorGenoText(c)) + '</code></div>';
     if (c.model === 'manual') {
-      html += '<div class="callout warn"><strong>Color complejo.</strong> No se calcula con proporciones exactas en esta web: la ficha es una guía cualitativa basada en los genes conocidos y la selección.</div>';
+      html += '<div class="callout warn"><strong>Sin cálculo automático.</strong> Este color no se calcula con proporciones exactas en esta web: la ficha es una guía cualitativa basada en los genes conocidos y la selección.</div>';
     }
     if (c.caveat === 'paint') {
-      html += '<div class="callout warn"><strong>Genética no resuelta.</strong> El gen del paint no está identificado; el genotipo mostrado (Iᴾ/i⁺) y los porcentajes son un modelo simplificado. Lee «Dálmata / Paint» en Genética 101.</div>';
+      if (c.model !== 'manual') html += '<div class="callout warn"><strong>Genética no confirmada.</strong> No hay estudios genéticos publicados sobre el paint: la hipótesis más aceptada es blanco dominante heterocigoto (I/i⁺) sobre base negra, con expresión muy variable. Los porcentajes son orientativos. Lee «Dálmata / Paint» en Genética 101.</div>';
     }
     html += '<h4>Cómo conseguirlo</h4><ul class="howto">' + c.howTo.map((h) => '<li>' + esc(h) + '</li>').join('') + '</ul>' +
       '<div class="callout warn"><strong>Ojo con…</strong> ' + esc(c.gotcha) + '</div>' +
@@ -525,7 +531,7 @@
     }
 
     if (res.hasPaintParent) {
-      html += '<div class="callout warn" style="margin:0 0 12px"><strong>Modelo simplificado.</strong> El gen del paint no está identificado: estos porcentajes son orientativos. En la práctica, paint × paint da sobre todo paints de manchas pequeñas, algunos negros y pocos «few-spot»; consulta la ficha de Paint.</div>';
+      html += '<div class="callout warn" style="margin:0 0 12px"><strong>Hipótesis I/i⁺ (no confirmada).</strong> Sin estudios genéticos publicados: paint × paint ≈ 50 % paint, 25 % negro y 25 % blanco dominante, pero la expresión es muy variable (manchas pequeñas, «black paints», pocos «few-spot»). Consulta la ficha de Paint.</div>';
     }
 
     const TOP = 10;
@@ -756,6 +762,7 @@
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      revealActiveTargetChip();
       return;
     }
     host.innerHTML = D.colors.map((c) => {
@@ -764,6 +771,19 @@
         swatchHTML(ph.swatch, '') + '<span>' + esc(c.name) + '</span>' +
         (c.model === 'manual' ? '<span class="mini-tag">complejo</span>' : '') + '</button>';
     }).join('');
+    revealActiveTargetChip();
+  }
+
+  function revealActiveTargetChip() {
+    const host = $('#target-picker');
+    if (!host || host.scrollWidth <= host.clientWidth + 4) return;
+    const active = $('.target-chip.is-active', host);
+    if (!active) return;
+    const hr = host.getBoundingClientRect();
+    const ar = active.getBoundingClientRect();
+    if (ar.left < hr.left || ar.right > hr.right) {
+      host.scrollLeft += (ar.left + ar.width / 2) - (hr.left + hr.width / 2);
+    }
   }
 
   function recipeHTML(rec) {
@@ -806,10 +826,10 @@
       '<p class="geno-line">' + esc(colorGenoText(c)) + '</p></div></div>';
 
     if (c.caveat === 'paint') {
-      html += '<div class="callout warn" style="margin:0 0 14px"><strong>Genética no resuelta.</strong> El gen del paint no está identificado y no hay proporciones fiables. Los cruces de abajo salen del modelo simplificado (Iᴾ/i⁺) y de la experiencia de criadores recogida en la ficha: úsalos como orientación.</div>';
+      if (c.model !== 'manual') html += '<div class="callout warn" style="margin:0 0 14px"><strong>Genética no confirmada.</strong> No hay estudios genéticos publicados sobre el paint. Los cruces de abajo salen de la hipótesis más aceptada (blanco dominante heterocigoto I/i⁺ sobre base negra) y de la experiencia de criadores: úsalos como orientación.</div>';
     }
     if (c.model === 'manual') {
-      html += '<div class="callout warn" style="margin:0 0 14px"><strong>Color complejo.</strong> No se calcula con proporciones exactas en esta web: la ficha es una guía cualitativa basada en los genes conocidos y la selección. Por eso no hay lista de parejas con porcentajes.</div>';
+      html += '<div class="callout warn" style="margin:0 0 14px"><strong>Sin cálculo automático.</strong> Este color no se calcula con proporciones exactas en esta web: la ficha es una guía cualitativa basada en los genes conocidos y la selección. Por eso no hay lista de parejas con porcentajes.</div>';
     }
 
     html += '<div class="target-block"><h4>Cómo se consigue</h4>' +
@@ -906,11 +926,11 @@
     }).join('');
 
     const lookalikes = [
-      { id: 'paint', text: 'Manchas negras sobre blanco. Gen no identificado.' },
+      { id: 'paint', text: 'Manchas negras sobre blanco. Hipótesis principal: blanco dominante I/i⁺.' },
       { id: 'splash', text: 'Manchas azul-grisáceas (Bl/Bl).' },
-      { id: 'moteado', text: 'Puntas blancas sobre negro (mo/mo); crece con las mudas.' },
+      { id: 'moteado', text: 'Puntas blancas sobre negro (mo/mo); tiende a crecer con las mudas.' },
       { id: 'cuco', text: 'Rayas transversales alternas (gen B).' },
-      { id: 'blanco-motas', text: 'I/i⁺: motas por el blanco dominante; no es paint.' },
+      { id: 'azul', text: 'Azul uniforme (Bl/bl⁺), sin manchas.' },
     ].map((x) => {
       const c = colorById[x.id];
       const ph = phenoOf(c, 'M');
@@ -926,6 +946,10 @@
       '<tr><td><code>' + esc(l.key) + '</code></td><td>' + (l.type === 'z' ? 'Z · ligado al sexo' : 'Autosómico') + '</td><td>' + esc(l.summary) + '</td></tr>'
     ).join('');
     const extraChips = gd.extraGenes.map((g) => '<span class="gene-chip"><b>' + esc(g.symbol) + '</b> — ' + esc(g.effect) + '</span>').join('');
+
+    const glossaryHTML = (gd.glossary || []).map((g) =>
+      '<div><dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd></div>'
+    ).join('');
 
     const sourcesHTML = D.sources.map((s) =>
       '<div class="source-item">' + extLink(s.url, esc(s.label)) + '<span class="note">' + esc(s.note) + '</span></div>'
@@ -959,6 +983,8 @@
         '<div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de genes de la sedosa"><table class="compare-table genes-table"><thead><tr><th>Gen</th><th>Herencia</th><th>Qué hace</th></tr></thead><tbody>' + genesRows + '</tbody></table></div>' +
         '<h4>Modificadores de colores complejos</h4><div class="gene-chip-list">' + extraChips + '</div>' +
         '<div class="callout soft">' + gd.extraNote + '</div></article>' +
+
+      '<article class="guide-card wide"><h3>Glosario rápido</h3><dl class="glossary">' + glossaryHTML + '</dl></article>' +
 
       '<article class="guide-card wide"><h3>Fuentes y lecturas</h3><div class="source-list">' + sourcesHTML + '</div></article>' +
       creditsSectionHTML() +

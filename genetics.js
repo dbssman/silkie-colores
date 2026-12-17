@@ -12,7 +12,7 @@
 
   const RANK = {
     C: { C: 2, c: 1 },
-    I: { I: 3, P: 2, i: 1 },
+    I: { I: 2, i: 1 },
     E: { E: 3, eWh: 2, eb: 1 },
     Bl: { Bl: 2, bl: 1 },
     Lav: { Lav: 2, lav: 1 },
@@ -208,17 +208,7 @@
     /* --- C: blanco recesivo -------------------------------------- */
     if (g.C[0] === 'c' && g.C[1] === 'c') return mk('blanco', 'Blanco recesivo', SW.blanco);
 
-    /* --- I: blanco dominante / paint (modelo) -------------------- */
-    const nI = g.I.filter((a) => a === 'I').length;
-    if (nI === 2) return mk('blanco-dom', 'Blanco dominante', SW.blancoDom);
-    if (nI === 1) {
-      if (g.I.includes('i')) return mk('blanco-motas', 'Blanco con motas (I/i⁺)', SW.blancoMotas);
-      return mk('blanco-dom', 'Blanco dominante', SW.blancoDom);
-    }
-    const nP = g.I.filter((a) => a === 'P').length;
-    const paintState = nP === 2 ? 'few' : nP === 1 ? 'paint' : null;
-
-    /* --- E: familia de base -------------------------------------- */
+    /* --- E: familia de base y rasgos ----------------------------- */
     const eRank = { E: 3, eWh: 2, eb: 1 };
     const eTop = eRank[g.E[0]] >= eRank[g.E[1]] ? g.E[0] : g.E[1];
     const family = eTop === 'E' ? 'black' : eTop === 'eWh' ? 'wheaten' : 'partridge';
@@ -235,22 +225,17 @@
     const barred = g.B.includes('B');
     const silver = g.S.includes('S');
 
-    /* --- Paint (modelo) ------------------------------------------ */
-    if (paintState) {
-      const isFew = paintState === 'few';
-      let id = isFew ? 'paint-few' : 'paint';
-      let name = isFew ? 'Paint pocas manchas' : 'Paint (dálmata)';
-      let sw = isFew ? SW.paintFew : SW.paint;
-      if (family !== 'black') {
-        return mk(id + '-clara', name + ' sobre base clara', sw);
-      }
-      if (lav) {
-        id += '+lav'; name += ' perlgrau';
-      } else if (splash) {
-        id += '+splash'; name = 'Splash-paint' + (isFew ? ' (few-spot)' : ''); sw = SW.splash;
-      } else if (blue) {
-        id += '+azul'; name = isFew ? 'Paint pocas manchas azulado' : 'Paint azulado'; sw = SW.azul;
-      }
+    /* --- I: blanco dominante / paint (I/i⁺) ---------------------- */
+    const nI = g.I.filter((a) => a === 'I').length;
+    if (nI === 2) return mk('blanco-dom', 'Blanco dominante', SW.blancoDom);
+    if (nI === 1) {
+      let id = 'paint';
+      let name = 'Paint · Dálmata (I/i⁺)';
+      let sw = SW.paint;
+      if (family !== 'black') return mk('paint-clara', 'Paint sobre base clara (I/i⁺)', sw);
+      if (lav) { id += '+lav'; name = 'Paint perlgrau'; }
+      else if (splash) { id += '+splash'; name = 'Splash-paint'; sw = SW.splash; }
+      else if (blue) { id += '+azul'; name = 'Paint azulado'; sw = SW.azul; }
       if (mo) { id += '+mo'; name += ' moteado'; sw = mottledOver(sw); }
       if (barred) { id += '+cuco'; name += ' cuco'; }
       if (choc) { id += '+choc'; name += ' chocolate'; }
@@ -295,7 +280,7 @@
     /* --- Base negra ---------------------------------------------- */
     if (lav) {
       let id = 'perlgrau';
-      let name = 'Perlgrau (lavanda)';
+      let name = 'Gris perla (Perlgrau)';
       let sw = SW.perlgrau;
       if (mo) { id += '-moteado'; name += ' moteado'; sw = mottledOver(SW.perlgrau); }
       if (barred) { id += '-cuco'; name += ' cuco'; sw = SW.perlgrauCuco; }
@@ -357,7 +342,6 @@
     if (g.E.includes('eWh') && g.E.includes('E')) notes.push('trigueño (eᵂʰ)');
     if (g.Lav.includes('lav') && !(g.Lav[0] === 'lav' && g.Lav[1] === 'lav')) notes.push('perlgrau (lav)');
     if (g.Mo.includes('mo') && !(g.Mo[0] === 'mo' && g.Mo[1] === 'mo')) notes.push('moteado (mo)');
-    if (g.I.includes('P') && g.I.includes('I')) notes.push('paint (Iᴾ)');
     if (!g.Choc.includes('W') && g.Choc.includes('ch') && g.Choc.includes('Ch')) notes.push('chocolate (ch)');
     return notes;
   }
@@ -479,7 +463,7 @@
         hen: topF ? topF.best : null,
         uniform: list.length === 1 && list[0].overall > 0.999999,
       },
-      hasPaintParent: [pa, pb].some((g) => g.I.includes('P')),
+      hasPaintParent: [pa, pb].some((g) => g.I.filter((x) => x === 'I').length === 1),
     };
     cache.set(key, result);
     return result;
