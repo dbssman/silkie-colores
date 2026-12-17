@@ -13,6 +13,14 @@
   const locusByKey = {};
   D.loci.forEach((l) => { locusByKey[l.key] = l; });
 
+  const TABS = ['colores', 'cruzar', 'conseguir', 'guia'];
+  const DOC_TITLES = {
+    colores: 'Colores de sedosas · Guía rápida de cría',
+    cruzar: 'Cruzar dos colores · Colores de sedosas',
+    conseguir: '¿Qué cruzo para conseguir…? · Colores de sedosas',
+    guia: 'Genética 101 · Colores de sedosas',
+  };
+
   const MANUAL_SW = {
     buff: 'radial-gradient(circle at 32% 26%, #f4dfae 0%, #e3c07d 55%, #c79c57 100%)',
     rojo: 'radial-gradient(circle at 32% 26%, #d0633f 0%, #b0432a 55%, #8a2e1d 100%)',
@@ -35,6 +43,10 @@
       A: { geno: G.genotypeFor(colorById.negro, 'M'), baseColorId: 'negro' },
       B: { geno: G.genotypeFor(colorById.blanco, 'F'), baseColorId: 'blanco' },
     },
+    f1Undo: null,
+    advOpen: { A: false, B: false },
+    detailOpen: false,
+    dialogColor: null,
   };
 
   /* ------------------------------------------------------------------ *
@@ -50,10 +62,28 @@
   }
   function fmtPct(p, digits) {
     const v = p * 100;
+    if (v <= 0) return '0 %';
+    if (v < 0.05) return '<0,1 %';
     const d = typeof digits === 'number' ? digits : 1;
     const rounded = Number(v.toFixed(d));
     if (Math.abs(rounded - Math.round(rounded)) < 0.05) return Math.round(rounded) + ' %';
     return rounded.toFixed(d).replace('.', ',') + ' %';
+  }
+  function eggsFor(p, conf) {
+    if (p >= 0.9999) return 1;
+    if (p <= 0) return null;
+    const c = conf || 0.9;
+    const n = Math.ceil(Math.log(1 - c) / Math.log(1 - p));
+    return n > 999 ? null : n;
+  }
+  function scrollBehavior() {
+    try {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    } catch (e) { return 'auto'; }
+  }
+  function extLink(url, labelHTML) {
+    return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + labelHTML +
+      '<span class="sr-only"> (se abre en una pestaña nueva)</span></a>';
   }
   function swatchHTML(sw, size, extra) {
     return '<span class="swatch ' + (size || 'md') + ' ' + (extra || '') + '" style="background:' + sw + '" aria-hidden="true"></span>';
@@ -77,15 +107,16 @@
     const sizes = o.sizes ? ' sizes="' + esc(o.sizes) + '"' : '';
     const srcset = im.srcset ? ' srcset="' + esc(im.srcset) + '"' : '';
     const pos = im.position && im.position !== '50% 50%' ? ' style="object-position:' + esc(im.position) + '"' : '';
-    return '<img' + cls + ' src="' + esc(im.src) + '"' + srcset + sizes + pos + ' alt="' + esc(im.alt || '') + '" loading="lazy" decoding="async">';
+    const load = o.eager ? ' loading="eager" fetchpriority="high"' : ' loading="lazy" decoding="async"';
+    return '<img' + cls + ' src="' + esc(im.src) + '"' + srcset + sizes + pos + ' alt="' + esc(im.alt || '') + '"' + load + '>';
   }
   function creditHTML(im) {
     const parts = [];
     if (im.author) {
-      parts.push(im.pageUrl ? '<a href="' + esc(im.pageUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(im.author) + '</a>' : esc(im.author));
+      parts.push(im.pageUrl ? extLink(im.pageUrl, esc(im.author)) : esc(im.author));
     }
     if (im.license) {
-      parts.push(im.licenseUrl ? '<a href="' + esc(im.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(im.license) + '</a>' : esc(im.license));
+      parts.push(im.licenseUrl ? extLink(im.licenseUrl, esc(im.license)) : esc(im.license));
     }
     if (im.source) parts.push(esc(im.source));
     return parts.join(' · ');
@@ -106,12 +137,11 @@
     }).join('');
   }
   function sexInfo(r) {
-    const eps = 0.0005;
-    const hasM = r.pM > eps;
-    const hasF = r.pF > eps;
+    const hasM = r.pM > 1e-12;
+    const hasF = r.pF > 1e-12;
     if (hasM && !hasF) return { type: 'M' };
     if (hasF && !hasM) return { type: 'F' };
-    if (hasM && hasF && Math.abs(r.pM - r.pF) > 0.001) return { type: 'split' };
+    if (hasM && hasF && Math.abs(r.pM - r.pF) > 1e-9) return { type: 'split' };
     return null;
   }
   function sexNoteHTML(r) {
@@ -123,60 +153,121 @@
   }
   function carrierBadges(list) {
     if (!list || !list.length) return '';
-    return '<span class="carrier">porta: ' + esc(list.join(' · ')) + '</span>';
+    return '<span class="carrier">Porta: ' + esc(list.join(' · ')) + '</span>';
   }
   function genoBlockHTML(r) {
-    const hasM = !!r.bestM;
-    const hasF = !!r.bestF;
-    const cM = r.carrM || [];
-    const cF = r.carrF || [];
-    const multi = r.multiM || r.multiF;
-    const split = hasM && hasF && r.genoM !== r.genoF;
-    const label = multi
-      ? (split ? 'Genotipos más probables:' : 'Genotipo más probable:')
-      : (split ? 'Genotipos:' : 'Genotipo:');
-    const lab = '<span class="geno-label">' + label + '</span> ';
-    if (hasM && hasF) {
-      if (r.genoM === r.genoF) {
-        const all = Array.from(new Set(cM.concat(cF)));
-        return lab + '<span class="geno">' + esc(r.genoM) + '</span>' + carrierBadges(all);
-      }
-      return lab + '<span class="geno">♂ ' + esc(r.genoM) + '</span>' + carrierBadges(cM) +
-             ' <span class="geno">♀ ' + esc(r.genoF) + '</span>' + carrierBadges(cF);
+    const vars = r.variants || [];
+    if (!vars.length) return '';
+    if (vars.length === 1) {
+      const v = vars[0];
+      return '<span class="geno-label">Genotipo:</span> <span class="geno">' + esc(v.label) + '</span>' + carrierBadges(v.carriers);
     }
-    if (hasM) return lab + '<span class="geno">♂ ' + esc(r.genoM) + '</span>' + carrierBadges(cM);
-    return lab + '<span class="geno">♀ ' + esc(r.genoF) + '</span>' + carrierBadges(cF);
+    return '<div class="variants"><span class="geno-label">Genotipos posibles:</span>' +
+      vars.map((v) =>
+        '<span class="variant-row"><span class="geno">' + esc(v.label) + '</span>' +
+        '<span class="variant-pct">' + fmtPct(v.p) + '</span>' + carrierBadges(v.carriers) + '</span>'
+      ).join('') + '</div>';
   }
 
   /* ------------------------------------------------------------------ *
-   *  Pestañas
+   *  URL, historial y pestañas
    * ------------------------------------------------------------------ */
-  const TABS = ['colores', 'cruzar', 'conseguir', 'guia'];
+  function hashForState() {
+    if (state.tab === 'conseguir') return '#conseguir/' + state.target;
+    if (state.tab === 'cruzar') {
+      const a = G.findColorForGenotype(state.parents.A.geno);
+      const b = G.findColorForGenotype(state.parents.B.geno);
+      return '#cruzar' + (a && b ? '/' + a.id + '/' + b.id : '');
+    }
+    return '#' + state.tab;
+  }
+  function syncUrl(mode) {
+    const h = hashForState();
+    if (location.hash === h) return;
+    try {
+      if (mode === 'push') history.pushState({ tab: state.tab }, '', h);
+      else history.replaceState({ tab: state.tab }, '', h);
+    } catch (e) { /* file:// puede fallar en algunos navegadores */ }
+  }
+  function parseHash(hash) {
+    const raw = String(hash || '').replace(/^#/, '');
+    let parts;
+    try { parts = raw.split('/').map(decodeURIComponent); } catch (e) { parts = raw.split('/'); }
+    const tab = TABS.includes(parts[0]) ? parts[0] : 'colores';
+    const res = { tab };
+    if (tab === 'conseguir' && parts[1] && colorById[parts[1]]) res.target = parts[1];
+    if (tab === 'cruzar' && parts[1] && parts[2] && colorById[parts[1]] && colorById[parts[2]] &&
+        colorById[parts[1]].model !== 'manual' && colorById[parts[2]].model !== 'manual') {
+      res.a = parts[1];
+      res.b = parts[2];
+    }
+    return res;
+  }
   function setTab(tab, opts) {
+    opts = opts || {};
     if (!TABS.includes(tab)) tab = 'colores';
     state.tab = tab;
     $$('.tab').forEach((b) => {
       const on = b.dataset.tab === tab;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
     });
     $$('.panel').forEach((p) => {
       const on = p.id === 'panel-' + tab;
       p.classList.toggle('is-active', on);
       p.hidden = !on;
     });
-    if (location.hash !== '#' + tab) {
-      try { history.replaceState(null, '', '#' + tab); } catch (e) { /* file:// puede fallar en algunos navegadores */ }
+    document.title = DOC_TITLES[tab] || DOC_TITLES.colores;
+    if (!opts.keepUrl) syncUrl(opts.push ? 'push' : 'replace');
+    if (opts.focus) {
+      const active = $('.tab[data-tab="' + tab + '"]');
+      if (active) active.focus({ preventScroll: true });
     }
-    if (!opts || !opts.keepScroll) window.scrollTo(0, 0);
+    if (!opts.keepScroll) window.scrollTo(0, 0);
+  }
+  function applyLocation() {
+    const p = parseHash(location.hash);
+    let changedTarget = false;
+    if (p.target && p.target !== state.target) {
+      state.target = p.target;
+      state.recipesAll = false;
+      changedTarget = true;
+    }
+    if (p.a && p.b) {
+      const ga = G.genotypeFor(colorById[p.a], 'M');
+      const gb = G.genotypeFor(colorById[p.b], 'F');
+      if (!G.sameGenotype(ga, state.parents.A.geno) || !G.sameGenotype(gb, state.parents.B.geno)) {
+        state.parents.A = { geno: ga, baseColorId: p.a };
+        state.parents.B = { geno: gb, baseColorId: p.b };
+        state.f1Undo = null;
+        renderParentCard('A');
+        renderParentCard('B');
+        updateCrossResults();
+      }
+    }
+    if (changedTarget) {
+      renderTargetPicker();
+      renderTarget();
+    }
+    setTab(p.tab, { keepUrl: true, keepScroll: true });
   }
 
   /* ------------------------------------------------------------------ *
    *  COLORES — rejilla, filtros, ficha
    * ------------------------------------------------------------------ */
   function renderFilters() {
-    $('#color-filters').innerHTML = D.groups.map((g) =>
-      '<button type="button" class="chip' + (state.filter === g.id ? ' is-active' : '') + '" data-filter="' + g.id + '">' + esc(g.label) + '</button>'
+    const host = $('#color-filters');
+    if (host.children.length) {
+      $$('[data-filter]', host).forEach((b) => {
+        const on = b.dataset.filter === state.filter;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      return;
+    }
+    host.innerHTML = D.groups.map((g) =>
+      '<button type="button" class="chip' + (state.filter === g.id ? ' is-active' : '') + '" data-filter="' + g.id + '" aria-pressed="' + (state.filter === g.id) + '">' + esc(g.label) + '</button>'
     ).join('');
   }
 
@@ -187,18 +278,18 @@
       ? '<button class="link-btn solid" type="button" data-action="open" data-id="' + c.id + '">Ver ficha</button>' +
         '<button class="link-btn" type="button" data-action="target" data-id="' + c.id + '">¿Cómo se consigue?</button>'
       : '<button class="link-btn solid" type="button" data-action="cross" data-id="' + c.id + '">Cruzar →</button>' +
-        '<button class="link-btn" type="button" data-action="target" data-id="' + c.id + '">¿Cómo se consigue?</button>' +
-        '<button class="link-btn" type="button" data-action="open" data-id="' + c.id + '">Ficha</button>';
+        '<button class="link-btn" type="button" data-action="target" data-id="' + c.id + '">¿Cómo se consigue?</button>';
     const cover = im
-      ? '<button type="button" class="card-photo" data-action="open" data-id="' + c.id + '" aria-label="Ver ficha de ' + esc(c.name) + '" title="' + esc(im.credit || '') + '">' +
+      ? '<div class="card-photo" data-action="open" data-id="' + c.id + '" title="' + esc(im.credit || '') + '">' +
           imgTag(im, { sizes: '(max-width: 560px) 92vw, (max-width: 1180px) 45vw, 270px' }) +
-        '</button>'
+        '</div>'
       : '<div class="card-cover" aria-hidden="true">' + swatchHTML(ph.swatch, 'xl') + '</div>';
+    const sw = im ? swatchHTML(ph.swatch, 'sm') : '';
     return '<article class="color-card">' +
       '<div class="card-media">' + cover + '</div>' +
       '<div class="card-body">' +
-        '<div class="card-top">' + swatchHTML(ph.swatch, 'md') +
-          '<div><button type="button" class="title-btn" data-action="open" data-id="' + c.id + '">' + esc(c.name) + '</button>' +
+        '<div class="card-top">' + sw +
+          '<div class="card-titles"><h3 class="card-title"><button type="button" class="title-btn" data-action="open" data-id="' + c.id + '">' + esc(c.name) + '</button></h3>' +
           '<p class="color-alias">' + esc(c.alias) + '</p></div>' +
         '</div>' +
         '<div class="badges">' + badgesHTML(c) + '</div>' +
@@ -209,16 +300,30 @@
     '</article>';
   }
 
+  function searchBlob(c) {
+    return norm([
+      c.name, c.alias, c.tagline, c.description, c.id, c.genotypeText || '',
+      (c.badges || []).join(' '), (c.howTo || []).join(' '), c.gotcha || '',
+      c.model === 'manual' ? '' : colorGenoText(c),
+    ].join(' '));
+  }
+
   function renderGrid() {
     const q = norm(state.search.trim());
     const list = D.colors.filter((c) => {
       if (state.filter !== 'todos' && c.group !== state.filter) return false;
       if (!q) return true;
-      return norm([c.name, c.alias, c.tagline, c.id, c.genotypeText || ''].join(' ')).includes(q);
+      return searchBlob(c).includes(q);
     });
     const grid = $('#color-grid');
     if (!list.length) {
-      grid.innerHTML = '<div class="callout soft" style="grid-column:1/-1;margin-top:0">No hay colores que coincidan con la búsqueda. Prueba con «azul», «paint», «perdiz»…</div>';
+      const gLabel = (D.groups.find((g) => g.id === state.filter) || {}).label || 'Todos';
+      const bits = [];
+      if (state.filter !== 'todos') bits.push('del tipo «' + esc(gLabel) + '»');
+      if (state.search.trim()) bits.push('que coincidan con «' + esc(state.search.trim()) + '»');
+      grid.innerHTML = '<div class="callout soft empty-state"><p>No hay colores ' + (bits.join(' ') || 'con esos criterios') +
+        '. Prueba con otros términos' + (state.filter !== 'todos' ? ' o quita el filtro' : '') + '.</p>' +
+        '<button type="button" class="btn ghost small" data-clear-filters>Limpiar filtros y búsqueda</button></div>';
       return;
     }
     grid.innerHTML = list.map(cardHTML).join('');
@@ -226,17 +331,20 @@
 
   const dialog = $('#color-dialog');
   const dialogBody = $('#dialog-body');
+  function photoCaption(im) {
+    return creditHTML(im) + (im.note ? ' · <span class="photo-note">' + esc(im.note) + '</span>' : '');
+  }
   function dialogPhotoHTML(id) {
     const photos = imagesFor(id);
     if (!photos.length) return '';
     const main = photos[0];
     let html = '<figure class="dialog-photo">' +
-      '<div class="dialog-photo-main" id="dialog-photo-main">' + imgTag(main, { sizes: '(max-width: 700px) 92vw, 640px' }) + '</div>' +
-      '<figcaption id="dialog-photo-credit">' + creditHTML(main) + '</figcaption>';
+      '<div class="dialog-photo-main" id="dialog-photo-main">' + imgTag(main, { sizes: '(max-width: 700px) 92vw, 640px', eager: true }) + '</div>' +
+      '<figcaption id="dialog-photo-credit" aria-live="polite">' + photoCaption(main) + '</figcaption>';
     if (photos.length > 1) {
       html += '<div class="dialog-thumbs" role="group" aria-label="Más fotos de ejemplo">' +
         photos.map((p, i) =>
-          '<button type="button" class="dialog-thumb' + (i === 0 ? ' is-active' : '') + '" data-dialog-photo="' + i + '" aria-label="Ver foto ' + (i + 1) + ' de ' + (photos.length) + '" title="' + esc(p.alt || p.credit || '') + '">' +
+          '<button type="button" class="dialog-thumb' + (i === 0 ? ' is-active' : '') + '" data-dialog-photo="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="Ver foto ' + (i + 1) + ' de ' + photos.length + '" title="' + esc(p.alt || p.credit || '') + '">' +
             '<img src="' + esc(p.thumb || p.src) + '" alt="" loading="lazy" decoding="async">' +
           '</button>'
         ).join('') + '</div>';
@@ -265,7 +373,7 @@
       '<div class="callout warn"><strong>Ojo con…</strong> ' + esc(c.gotcha) + '</div>' +
       '<div class="dialog-actions">';
     if (c.model !== 'manual') {
-      html += '<button class="btn primary small" type="button" data-dialog-action="cross" data-id="' + c.id + '">Cruzar en la calculadora →</button>';
+      html += '<button class="btn primary small" type="button" data-dialog-action="cross" data-id="' + c.id + '">Abrir en la calculadora →</button>';
     }
     html += '<button class="btn ghost small" type="button" data-dialog-action="target" data-id="' + c.id + '">Ver qué cruzar para conseguirlo</button>' +
       '<button class="btn ghost small" type="button" data-dialog-action="close">Cerrar</button></div>';
@@ -288,7 +396,7 @@
     let html = modeled.map((c) =>
       '<option value="' + c.id + '"' + (matched && matched.id === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>'
     ).join('');
-    html += '<option value="__custom"' + (!matched ? ' selected' : '') + '>Personalizado (genotipo editado)</option>';
+    html += '<option value="__custom"' + (!matched ? ' selected' : '') + '>Personalizado (portador / genotipo no estándar)</option>';
     return html;
   }
 
@@ -299,7 +407,7 @@
       const opts = locus.alleles.map((a) =>
         '<option value="' + a + '"' + (a === val ? ' selected' : '') + '>' + esc(D.alleles[locus.key][a].label) + '</option>'
       ).join('');
-      return '<select data-parent="' + p + '" data-locus="' + locus.key + '" data-slot="' + slot + '" aria-label="' + esc(locus.name) + ', alelo ' + (slot + 1) + '">' + opts + '</select>';
+      return '<select data-parent="' + p + '" data-locus="' + locus.key + '" data-slot="' + slot + '" aria-label="' + esc(locus.name) + ', alelo ' + (slot + 1) + '" title="' + esc(locus.summary) + '">' + opts + '</select>';
     }
     let control;
     if (locus.type === 'auto' || sex === 'M') {
@@ -318,6 +426,7 @@
     D.loci.filter((l) => l.type === 'auto').forEach((l) => { html += locusRowHTML(p, l, g, sex); });
     html += '<div class="locus-group-title">Ligados al sexo (Z)</div>';
     D.loci.filter((l) => l.type === 'z').forEach((l) => { html += locusRowHTML(p, l, g, sex); });
+    html += '<p class="locus-help">W = cromosoma sin genes de color: la gallina solo tiene un alelo Z. Pasa el cursor (o mantén pulsado) sobre el nombre de un gen para ver qué hace.</p>';
     html += '<button type="button" class="adv-reset" data-reset="' + p + '" hidden></button>';
     $('#editor-' + p).innerHTML = html;
   }
@@ -335,12 +444,9 @@
     const reset = $('#editor-' + p + ' .adv-reset');
     if (reset) {
       const base = state.parents[p].baseColorId ? colorById[state.parents[p].baseColorId] : null;
-      if (base) {
-        reset.hidden = false;
-        reset.textContent = 'Restablecer al genotipo de «' + base.name + '»';
-      } else {
-        reset.hidden = true;
-      }
+      const canReset = !!(base && !G.sameGenotype(g, G.genotypeFor(base, sexOfParent(p))));
+      reset.hidden = !canReset;
+      if (canReset) reset.textContent = 'Restablecer al genotipo de «' + base.name + '»';
     }
   }
 
@@ -364,6 +470,9 @@
       '</details>';
     renderParentEditor(p);
     syncParentMeta(p);
+    const adv = $('#adv-' + p);
+    adv.open = !!state.advOpen[p];
+    adv.addEventListener('toggle', () => { state.advOpen[p] = adv.open; });
   }
 
   function resultRowHTML(r) {
@@ -410,21 +519,53 @@
       '<p class="result-sub">' + (res.list.length === 1 ? 'Un único resultado posible' : res.list.length + ' resultados posibles') + ' · probabilidades por huevo</p>' +
       '</div>';
 
+    if (state.f1Undo) {
+      html += '<div class="undo-bar"><span>Mostrando la F2 de <strong>' + esc(state.f1Undo.label) + '</strong>.</span>' +
+        '<button class="btn ghost small" type="button" id="undo-f1-btn">↶ Volver a los padres anteriores</button></div>';
+    }
+
     if (res.hasPaintParent) {
       html += '<div class="callout warn" style="margin:0 0 12px"><strong>Modelo simplificado.</strong> El gen del paint no está identificado: estos porcentajes son orientativos. En la práctica, paint × paint da sobre todo paints de manchas pequeñas, algunos negros y pocos «few-spot»; consulta la ficha de Paint.</div>';
     }
 
-    html += '<div class="result-list">' + res.list.map(resultRowHTML).join('') + '</div>';
+    const TOP = 10;
+    const top = res.list.slice(0, TOP);
+    const rest = res.list.slice(TOP);
+    html += '<div class="result-list">' + top.map(resultRowHTML).join('') + '</div>';
+    if (rest.length) {
+      html += '<details class="more-results"><summary>Otros resultados poco probables (' + rest.length + ')</summary>' +
+        '<div class="result-list">' + rest.map(resultRowHTML).join('') + '</div></details>';
+    }
 
     const f1m = G.fmtGenotype(res.f1.rooster);
     const f1f = G.fmtGenotype(res.f1.hen);
+    const f1text = res.f1.uniform
+      ? 'F1 típica: ♂ <code>' + esc(f1m) + '</code> × ♀ <code>' + esc(f1f) + '</code>. Cría esos hijos entre sí para ver la F2.'
+      : 'Una F1 posible (la más frecuente): ♂ <code>' + esc(f1m) + '</code> × ♀ <code>' + esc(f1f) + '</code>. La F1 no es uniforme; el botón carga esta combinación.';
     html += '<div class="result-foot">' +
-      '<p>F1 típica: ♂ <code>' + esc(f1m) + '</code> × ♀ <code>' + esc(f1f) + '</code>. Cría esos hijos entre sí para ver la F2.</p>' +
+      '<p>' + f1text + '</p>' +
       '<button class="btn primary" type="button" id="f1-btn">Cruzar la F1 entre sí →</button>' +
       '</div>';
 
     $('#cross-result').innerHTML = html;
+
+    // Detalle gen a gen (conservar si estaba abierto)
+    const wasOpen = state.detailOpen;
     $('#cross-detail').innerHTML = detailHTML(pa, pb);
+    const det = $('#cross-detail details');
+    if (det) {
+      det.open = wasOpen;
+      det.addEventListener('toggle', () => { state.detailOpen = det.open; });
+    }
+
+    // Anuncio breve para lectores de pantalla
+    const live = $('#cross-live');
+    if (live) {
+      live.textContent = phA.name + ' por ' + phB.name + ': ' + res.list.length +
+        (res.list.length === 1 ? ' resultado. ' : ' resultados. ') +
+        'Más probable: ' + res.list[0].name + ', ' + fmtPct(res.list[0].overall) + '.';
+    }
+    syncUrl('replace');
   }
 
   function useInCross(id, which) {
@@ -433,6 +574,7 @@
     const p = which || 'A';
     state.parents[p].geno = G.genotypeFor(c, sexOfParent(p));
     state.parents[p].baseColorId = c.id;
+    state.f1Undo = null;
     renderParentCard(p);
     updateCrossResults();
   }
@@ -444,6 +586,7 @@
       const locus = t.dataset.locus;
       const slot = Number(t.dataset.slot);
       state.parents[p].geno[locus][slot] = t.value;
+      state.f1Undo = null;
       syncParentMeta(p);
       updateCrossResults();
       return;
@@ -455,6 +598,7 @@
       if (!c) return;
       state.parents[p].geno = G.genotypeFor(c, sexOfParent(p));
       state.parents[p].baseColorId = c.id;
+      state.f1Undo = null;
       renderParentEditor(p);
       syncParentMeta(p);
       updateCrossResults();
@@ -468,9 +612,12 @@
     const base = state.parents[p].baseColorId ? colorById[state.parents[p].baseColorId] : null;
     if (!base) return;
     state.parents[p].geno = G.genotypeFor(base, sexOfParent(p));
+    state.f1Undo = null;
     renderParentEditor(p);
     syncParentMeta(p);
     updateCrossResults();
+    const sel = $('#color-' + p);
+    if (sel) sel.focus({ preventScroll: true });
   }
 
   function swapParentsUI() {
@@ -481,6 +628,7 @@
     const mb = G.findColorForGenotype(swapped[1]);
     state.parents.A.baseColorId = ma ? ma.id : null;
     state.parents.B.baseColorId = mb ? mb.id : null;
+    state.f1Undo = null;
     renderParentCard('A');
     renderParentCard('B');
     updateCrossResults();
@@ -489,6 +637,13 @@
   function crossF1() {
     const res = G.analyzeCross(state.parents.A.geno, state.parents.B.geno);
     if (!res.f1.rooster || !res.f1.hen) return;
+    const phA = G.classify(state.parents.A.geno);
+    const phB = G.classify(state.parents.B.geno);
+    state.f1Undo = {
+      A: { geno: G.clone(state.parents.A.geno), baseColorId: state.parents.A.baseColorId },
+      B: { geno: G.clone(state.parents.B.geno), baseColorId: state.parents.B.baseColorId },
+      label: phA.name + ' × ' + phB.name,
+    };
     state.parents.A.geno = G.clone(res.f1.rooster);
     state.parents.B.geno = G.clone(res.f1.hen);
     const ma = G.findColorForGenotype(state.parents.A.geno);
@@ -498,8 +653,22 @@
     renderParentCard('A');
     renderParentCard('B');
     updateCrossResults();
+    const undo = $('#undo-f1-btn');
+    if (undo) undo.focus({ preventScroll: true });
     const parentsEl = $('#parents');
-    if (parentsEl) parentsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (parentsEl) parentsEl.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+  }
+
+  function undoF1() {
+    if (!state.f1Undo) return;
+    state.parents.A = { geno: G.clone(state.f1Undo.A.geno), baseColorId: state.f1Undo.A.baseColorId };
+    state.parents.B = { geno: G.clone(state.f1Undo.B.geno), baseColorId: state.f1Undo.B.baseColorId };
+    state.f1Undo = null;
+    renderParentCard('A');
+    renderParentCard('B');
+    updateCrossResults();
+    const b = $('#f1-btn');
+    if (b) b.focus({ preventScroll: true });
   }
 
   /* ------------------------------------------------------------------ *
@@ -511,7 +680,7 @@
     const out = [];
     for (const a of modeled) {
       for (const b of modeled) {
-        // «Paint pocas manchas» es un fenotipo extremo y raro: no lo usamos como
+        // «Paint few-spot» es un fenotipo extremo y raro: no lo usamos como
         // progenitor recomendado salvo que sea justo el objetivo.
         if (targetId !== 'paint-few' && (a.id === 'paint-few' || b.id === 'paint-few')) continue;
         const res = G.analyzeCross(G.genotypeFor(a, 'M'), G.genotypeFor(b, 'F'));
@@ -521,10 +690,13 @@
           .filter((r) => r.id !== targetId)
           .map((r) => {
             const si = sexInfo(r);
+            const carr = [];
+            (r.variants || []).forEach((v) => v.carriers.forEach((c) => { if (!carr.includes(c)) carr.push(c); }));
             return {
               name: r.name,
               p: r.overall,
               only: si && si.type === 'M' ? 'M' : si && si.type === 'F' ? 'F' : null,
+              carriers: carr,
             };
           });
         out.push({
@@ -572,13 +744,21 @@
       seen.add(sig);
       unique.push(rec);
     }
-    const result = unique;
-    recipeCache[targetId] = result;
-    return result;
+    recipeCache[targetId] = unique;
+    return unique;
   }
 
   function renderTargetPicker() {
-    $('#target-picker').innerHTML = D.colors.map((c) => {
+    const host = $('#target-picker');
+    if (host.children.length) {
+      $$('[data-target]', host).forEach((b) => {
+        const on = b.dataset.target === state.target;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      return;
+    }
+    host.innerHTML = D.colors.map((c) => {
       const ph = phenoOf(c, 'M');
       return '<button type="button" class="target-chip' + (state.target === c.id ? ' is-active' : '') + '" data-target="' + c.id + '" aria-pressed="' + (state.target === c.id) + '">' +
         swatchHTML(ph.swatch, '') + '<span>' + esc(c.name) + '</span>' +
@@ -591,9 +771,12 @@
     const pb = phenoOf(rec.b, 'F');
     const othersText = rec.others.length
       ? 'También salen: ' + rec.others.map((o) =>
-          fmtPct(o.p) + ' ' + esc(o.name) + (o.only === 'M' ? ' (♂)' : o.only === 'F' ? ' (♀)' : '')
+          fmtPct(o.p) + ' ' + esc(o.name) + (o.only === 'M' ? ' (♂)' : o.only === 'F' ? ' (♀)' : '') +
+          (o.carriers && o.carriers.length ? ' — porta ' + esc(o.carriers.join(', ')) : '')
         ).join(' · ')
       : 'Es el único resultado posible.';
+    const n = eggsFor(rec.hit.overall);
+    const eggs = n ? '<span class="recipe-eggs" title="Número aproximado de huevos para tener un 90 % de probabilidad de sacar al menos un pollito de este color (asumiendo 50 % machos y 50 % hembras, huevos independientes)">≈ ' + n + ' huevo' + (n === 1 ? '' : 's') + ' para 90 %</span>' : '';
     return '<div class="recipe">' +
       '<div class="recipe-parents">' +
         '<span class="mini-parent">' + swatchHTML(pa.swatch, '') + '<span class="sex">♂</span> ' + esc(rec.a.name) + '</span>' +
@@ -602,10 +785,10 @@
       '</div>' +
       '<div class="recipe-body">' +
         '<div class="recipe-bar"><span style="width:' + (rec.hit.overall * 100).toFixed(2) + '%"></span></div>' +
-        '<div class="recipe-meta"><strong>' + fmtPct(rec.hit.overall) + '</strong>' + sexNoteHTML(rec.hit) + '</div>' +
+        '<div class="recipe-meta"><strong>' + fmtPct(rec.hit.overall) + '</strong>' + sexNoteHTML(rec.hit) + eggs + '</div>' +
         '<div class="recipe-others">' + othersText + '</div>' +
       '</div>' +
-      '<button class="btn ghost small recipe-load" type="button" data-load-a="' + rec.a.id + '" data-load-b="' + rec.b.id + '">Abrir en calculadora →</button>' +
+      '<button class="btn ghost small recipe-load" type="button" data-load-a="' + rec.a.id + '" data-load-b="' + rec.b.id + '">Abrir en la calculadora →</button>' +
     '</div>';
   }
 
@@ -625,6 +808,9 @@
     if (c.caveat === 'paint') {
       html += '<div class="callout warn" style="margin:0 0 14px"><strong>Genética no resuelta.</strong> El gen del paint no está identificado y no hay proporciones fiables. Los cruces de abajo salen del modelo simplificado (Iᴾ/i⁺) y de la experiencia de criadores recogida en la ficha: úsalos como orientación.</div>';
     }
+    if (c.model === 'manual') {
+      html += '<div class="callout warn" style="margin:0 0 14px"><strong>Color complejo.</strong> No se calcula con proporciones exactas en esta web: la ficha es una guía cualitativa basada en los genes conocidos y la selección. Por eso no hay lista de parejas con porcentajes.</div>';
+    }
 
     html += '<div class="target-block"><h4>Cómo se consigue</h4>' +
       '<ul class="howto">' + c.howTo.map((h) => '<li>' + esc(h) + '</li>').join('') + '</ul></div>';
@@ -633,26 +819,28 @@
       const recipes = recipesFor(c.id);
       const LIMIT = 8;
       const shown = state.recipesAll ? recipes : recipes.slice(0, LIMIT);
-      html += '<div class="target-block"><h4>Parejas que lo producen <small>según el modelo · ordenadas por probabilidad</small></h4>';
+      html += '<div class="target-block"><h4>Parejas que lo producen <small>ordenadas con criterio de criador: primero el mismo color y los básicos</small></h4>';
       if (!recipes.length) {
         html += '<p>Ninguna pareja del catálogo lo produce directamente. Sigue los pasos de arriba para llegar por portadores.</p>';
       } else {
         html += '<div class="recipes">' + shown.map(recipeHTML).join('') + '</div>';
         if (recipes.length > LIMIT) {
           html += '<button class="more-btn" type="button" id="more-recipes">' +
-            (state.recipesAll ? 'Ver solo las 8 mejores' : 'Ver las ' + recipes.length + ' parejas') + '</button>';
+            (state.recipesAll ? 'Ver solo las 8 primeras' : 'Ver las ' + recipes.length + ' parejas') + '</button>';
         }
         if (recipes.length <= 2) {
-          html += '<div class="callout soft"><strong>¿Pocas parejas directas?</strong> Es lo normal en colores recesivos (perlgrau, moteado, blanco recesivo) o en el paint: si no tienes dos ejemplares, crea portadores (F1) y crúzalos entre sí. Puedes simularlo aquí: carga una pareja, pulsa «Cruzar la F1 entre sí» y verás la F2.</div>';
+          html += '<div class="callout soft"><strong>¿Pocas parejas directas?</strong> Es normal cuando el color depende de alelos recesivos o de combinaciones poco frecuentes: si no tienes dos ejemplares, crea portadores (F1) y crúzalos entre sí. Pulsa «Abrir en la calculadora →» y luego «Cruzar la F1 entre sí» para ver la F2.</div>';
         }
-        html += '<p style="margin:12px 0 0;font-size:12.5px;color:var(--muted)">En genes ligados al sexo (chocolate, cuco, plata) el sexo de cada progenitor cambia el resultado: por eso algunas parejas solo dan el color en machos o en hembras. En el resto, intercambiar ♂ y ♀ da lo mismo.</p>';
+        html += '<p class="recipes-note">En genes ligados al sexo (chocolate, cuco, perdiz plateada) el sexo de cada progenitor cambia el resultado: por eso algunas parejas solo dan el color en machos o en hembras. En el resto, intercambiar ♂ y ♀ da lo mismo. «≈ N huevos para 90 %» es el número orientativo de huevos necesario para tener un 90 % de probabilidad de sacar al menos un pollito de ese color.</p>';
       }
       html += '</div>';
     }
 
     html += '<div class="target-block"><h4>Ojo con…</h4><p>' + esc(c.gotcha) + '</p>' +
       '<div class="dialog-actions" style="margin-top:10px">' +
-      (c.model !== 'manual' ? '<button class="btn primary small" type="button" data-target-cross="' + c.id + '">Abrir en la calculadora →</button>' : '') +
+      (c.model !== 'manual'
+        ? '<button class="btn primary small" type="button" data-target-cross="' + c.id + '">Abrir en la calculadora →</button>'
+        : '<button class="btn primary small" type="button" data-target-dialog="' + c.id + '">Ver ficha completa</button>') +
       '</div></div>';
 
     $('#target-content').innerHTML = html;
@@ -666,10 +854,11 @@
     state.parents.B.geno = G.genotypeFor(b, 'F');
     state.parents.A.baseColorId = a.id;
     state.parents.B.baseColorId = b.id;
+    state.f1Undo = null;
     renderParentCard('A');
     renderParentCard('B');
     updateCrossResults();
-    setTab('cruzar');
+    setTab('cruzar', { push: true, focus: true });
   }
 
   /* ------------------------------------------------------------------ *
@@ -739,7 +928,7 @@
     const extraChips = gd.extraGenes.map((g) => '<span class="gene-chip"><b>' + esc(g.symbol) + '</b> — ' + esc(g.effect) + '</span>').join('');
 
     const sourcesHTML = D.sources.map((s) =>
-      '<div class="source-item"><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + '</a><span class="note">' + esc(s.note) + '</span></div>'
+      '<div class="source-item">' + extLink(s.url, esc(s.label)) + '<span class="note">' + esc(s.note) + '</span></div>'
     ).join('');
 
     $('#guide-content').innerHTML = '<div class="guide-grid">' +
@@ -749,7 +938,7 @@
       '</ul><div class="callout soft"><strong>Atajo de esta web:</strong> si un gen no cambia el color, no aparece en la fórmula (salvo E, que siempre se muestra). Un negro puro es simplemente <code>E/E</code>.</div></article>' +
 
       '<article class="guide-card span2"><h3>' + white.title + '</h3><p>' + white.intro + '</p>' +
-        '<div class="table-scroll"><table class="compare-table white-table"><colgroup><col style="width:20%"><col style="width:39%"><col style="width:41%"></colgroup><tbody>' + whiteRows + '</tbody></table></div>' +
+        '<div class="table-scroll" tabindex="0" role="region" aria-label="Comparativa entre blanco recesivo y blanco dominante"><table class="compare-table white-table"><colgroup><col style="width:20%"><col style="width:39%"><col style="width:41%"></colgroup><tbody>' + whiteRows + '</tbody></table></div>' +
         '<div class="callout soft">' + white.note + '</div></article>' +
 
       '<article class="guide-card wide"><h3>' + paint.title + '</h3><p>' + paint.intro + '</p>' +
@@ -766,8 +955,8 @@
         sl.items.map((x) => '<li>' + x + '</li>').join('') +
       '</ul></article>' +
 
-      '<article class="guide-card"><h3>Los genes de la sedosa</h3>' +
-        '<div class="table-scroll"><table class="compare-table"><thead><tr><th>Gen</th><th>Herencia</th><th>Qué hace</th></tr></thead><tbody>' + genesRows + '</tbody></table></div>' +
+      '<article class="guide-card span2"><h3>Los genes de la sedosa</h3>' +
+        '<div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de genes de la sedosa"><table class="compare-table genes-table"><thead><tr><th>Gen</th><th>Herencia</th><th>Qué hace</th></tr></thead><tbody>' + genesRows + '</tbody></table></div>' +
         '<h4>Modificadores de colores complejos</h4><div class="gene-chip-list">' + extraChips + '</div>' +
         '<div class="callout soft">' + gd.extraNote + '</div></article>' +
 
@@ -780,23 +969,52 @@
   /* ------------------------------------------------------------------ *
    *  Eventos e inicio
    * ------------------------------------------------------------------ */
+  function setParentToColor(id) {
+    const c = colorById[id];
+    if (!c || c.model === 'manual') return;
+    state.parents.A.geno = G.genotypeFor(c, 'M');
+    state.parents.A.baseColorId = id;
+    state.f1Undo = null;
+    renderParentCard('A');
+    updateCrossResults();
+  }
+
+  function setTarget(id) {
+    if (!colorById[id]) return;
+    state.target = id;
+    state.recipesAll = false;
+    renderTargetPicker();
+    renderTarget();
+  }
+
   function bind() {
-    // Pestañas
+    // Pestañas (clic + teclado)
     $('#tabs').addEventListener('click', (e) => {
       const b = e.target.closest('.tab');
-      if (b) setTab(b.dataset.tab);
+      if (b) setTab(b.dataset.tab, { push: true });
     });
-    window.addEventListener('hashchange', () => {
-      const h = (location.hash || '').replace('#', '');
-      if (TABS.includes(h) && h !== state.tab) setTab(h);
+    $('#tabs').addEventListener('keydown', (e) => {
+      const idx = TABS.indexOf(state.tab);
+      let ni = null;
+      if (e.key === 'ArrowRight') ni = (idx + 1) % TABS.length;
+      else if (e.key === 'ArrowLeft') ni = (idx - 1 + TABS.length) % TABS.length;
+      else if (e.key === 'Home') ni = 0;
+      else if (e.key === 'End') ni = TABS.length - 1;
+      if (ni === null) return;
+      e.preventDefault();
+      setTab(TABS[ni], { push: true, focus: true });
     });
+    window.addEventListener('popstate', applyLocation);
+    window.addEventListener('hashchange', applyLocation);
+
     const footerCredits = $('#footer-credits');
     if (footerCredits) {
       footerCredits.addEventListener('click', (e) => {
         e.preventDefault();
-        setTab('guia', { keepScroll: true });
-        const target = $('#creditos');
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTab('guia', { keepScroll: true, push: true });
+        const target = $('#creditos') || $('#guide-content .source-list') || $('#guide-content');
+        if (target && target.scrollIntoView) target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+        if (target && target.focus) target.focus({ preventScroll: true });
       });
     }
 
@@ -815,23 +1033,27 @@
 
     // Rejilla de colores
     $('#color-grid').addEventListener('click', (e) => {
+      if (e.target.closest('[data-clear-filters]')) {
+        state.filter = 'todos';
+        state.search = '';
+        const input = $('#color-search');
+        if (input) input.value = '';
+        renderFilters();
+        renderGrid();
+        if (input) input.focus();
+        return;
+      }
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
       const id = btn.dataset.id;
       const action = btn.dataset.action;
       if (action === 'open') openDialog(id);
       else if (action === 'cross') {
-        state.parents.A.geno = G.genotypeFor(colorById[id], 'M');
-        state.parents.A.baseColorId = id;
-        renderParentCard('A');
-        updateCrossResults();
-        setTab('cruzar');
+        setParentToColor(id);
+        setTab('cruzar', { push: true, focus: true });
       } else if (action === 'target') {
-        state.target = id;
-        state.recipesAll = false;
-        renderTargetPicker();
-        renderTarget();
-        setTab('conseguir');
+        setTarget(id);
+        setTab('conseguir', { push: true, focus: true });
       }
     });
 
@@ -852,9 +1074,13 @@
         if (im) {
           const main = $('#dialog-photo-main');
           const cred = $('#dialog-photo-credit');
-          if (main) main.innerHTML = imgTag(im, { sizes: '(max-width: 700px) 92vw, 640px' });
-          if (cred) cred.innerHTML = creditHTML(im);
-          $$('.dialog-thumb', dialog).forEach((b) => b.classList.toggle('is-active', b === thumb));
+          if (main) main.innerHTML = imgTag(im, { sizes: '(max-width: 700px) 92vw, 640px', eager: true });
+          if (cred) cred.innerHTML = photoCaption(im);
+          $$('.dialog-thumb', dialog).forEach((b) => {
+            const on = b === thumb;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
         }
         return;
       }
@@ -865,18 +1091,12 @@
       if (action === 'close') closeDialog();
       else if (action === 'cross') {
         closeDialog();
-        state.parents.A.geno = G.genotypeFor(colorById[id], 'M');
-        state.parents.A.baseColorId = id;
-        renderParentCard('A');
-        updateCrossResults();
-        setTab('cruzar');
+        setParentToColor(id);
+        setTab('cruzar', { push: true, focus: true });
       } else if (action === 'target') {
         closeDialog();
-        state.target = id;
-        state.recipesAll = false;
-        renderTargetPicker();
-        renderTarget();
-        setTab('conseguir');
+        setTarget(id);
+        setTab('conseguir', { push: true, focus: true });
       }
     });
 
@@ -889,16 +1109,15 @@
     // Resultado del cruce
     $('#cross-result').addEventListener('click', (e) => {
       if (e.target.closest('#f1-btn')) crossF1();
+      else if (e.target.closest('#undo-f1-btn')) undoF1();
     });
 
     // Objetivo
     $('#target-picker').addEventListener('click', (e) => {
       const b = e.target.closest('[data-target]');
       if (!b) return;
-      state.target = b.dataset.target;
-      state.recipesAll = false;
-      renderTargetPicker();
-      renderTarget();
+      setTarget(b.dataset.target);
+      syncUrl('push');
     });
     $('#target-content').addEventListener('click', (e) => {
       const load = e.target.closest('[data-load-a]');
@@ -906,21 +1125,29 @@
       if (e.target.closest('#more-recipes')) {
         state.recipesAll = !state.recipesAll;
         renderTarget();
+        const mb = $('#more-recipes');
+        if (mb) mb.focus({ preventScroll: true });
         return;
       }
       const open = e.target.closest('[data-target-cross]');
       if (open) {
-        const id = open.dataset.targetCross;
-        state.parents.A.geno = G.genotypeFor(colorById[id], 'M');
-        state.parents.A.baseColorId = id;
-        renderParentCard('A');
-        updateCrossResults();
-        setTab('cruzar');
+        setParentToColor(open.dataset.targetCross);
+        setTab('cruzar', { push: true, focus: true });
+        return;
       }
+      const dlg = e.target.closest('[data-target-dialog]');
+      if (dlg) openDialog(dlg.dataset.targetDialog);
     });
   }
 
   function init() {
+    const loc = parseHash(location.hash);
+    state.tab = loc.tab;
+    if (loc.target) state.target = loc.target;
+    if (loc.a && loc.b) {
+      state.parents.A = { geno: G.genotypeFor(colorById[loc.a], 'M'), baseColorId: loc.a };
+      state.parents.B = { geno: G.genotypeFor(colorById[loc.b], 'F'), baseColorId: loc.b };
+    }
     renderFilters();
     renderGrid();
     renderParentCard('A');
@@ -930,9 +1157,7 @@
     renderTarget();
     renderGuide();
     bind();
-
-    const hash = (location.hash || '').replace('#', '');
-    setTab(TABS.includes(hash) ? hash : 'colores', { keepScroll: true });
+    setTab(loc.tab, { keepScroll: true, keepUrl: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

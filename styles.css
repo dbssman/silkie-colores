@@ -163,7 +163,7 @@ h1 em { color: #f6cf9a; font-weight: 700; }
   font: inherit; font-size: 14px;
   box-shadow: 0 1px 0 rgba(255,255,255,.6);
 }
-.search input::placeholder { color: #9b8e84; }
+.search input::placeholder { color: #6d625b; opacity: 1; }
 
 /* -------------------------------------------------------------------------- Chips */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
@@ -521,7 +521,8 @@ h1 em { color: #f6cf9a; font-weight: 700; }
 .target-chip .swatch { width: 28px; height: 28px; }
 .target-chip:hover { border-color: #bfa995; }
 .target-chip.is-active { background: var(--plum); border-color: var(--plum); color: #fff8f1; }
-.target-chip .mini-tag { font-size: 10.5px; font-weight: 700; opacity: .65; text-transform: uppercase; letter-spacing: .04em; }
+.target-chip .mini-tag { font-size: 10.5px; font-weight: 700; color: #5a4d46; text-transform: uppercase; letter-spacing: .04em; }
+.target-chip.is-active .mini-tag { color: #f7e6dc; }
 
 .target-head {
   display: flex; gap: 18px; align-items: center;
@@ -582,7 +583,7 @@ ul.howto li::before {
 .mini-parent { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 650; color: #3d332e; line-height: 1.2; }
 .mini-parent .swatch { width: 30px; height: 30px; }
 .mini-parent .sex { color: var(--plum); font-weight: 750; }
-.recipe-x { color: #a0938a; font-weight: 600; padding: 0 1px; }
+.recipe-x { color: var(--muted); font-weight: 600; padding: 0 1px; }
 .recipe-body { min-width: 0; }
 .recipe-bar { height: 8px; border-radius: 999px; background: #efe6d9; overflow: hidden; }
 .recipe-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7a2e4d, #c98a9a); }
@@ -718,7 +719,7 @@ button.lookalike-media:hover img { transform: scale(1.05); }
 /* -------------------------------------------------------------------------- Footer */
 .site-footer { margin-top: 34px; border-top: 1px solid var(--line); padding: 22px 0 38px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .footer-inner p { margin: 0; max-width: 880px; }
-.footer-small { margin-top: 6px !important; font-size: 12px; color: #7c6f66; }
+.footer-small { margin-top: 6px !important; font-size: 12px; color: var(--muted); }
 .footer-small a { color: var(--plum); font-weight: 650; text-underline-offset: 2px; }
 .footer-small a:hover { color: var(--plum-dark); }
 
@@ -752,4 +753,124 @@ button.lookalike-media:hover img { transform: scale(1.05); }
   .locus-detail-row { grid-template-columns: 1fr; gap: 4px; }
   .result-row { grid-template-columns: 42px 1fr; padding: 11px; }
   .result-row .swatch.md { width: 42px; height: 42px; }
+}
+
+
+/* ==========================================================================
+   Refinamientos tras revisión UX (accesibilidad, tarjetas, resultados, móvil)
+   ========================================================================== */
+
+/* Tarjetas: título como encabezado y foto no enfocable (clic delegado) */
+.card-titles { min-width: 0; }
+.card-title { margin: 0; font: inherit; line-height: 1.15; }
+.card-photo { cursor: pointer; }
+.card-photo:focus-visible { outline: 0; }
+.color-card:focus-within { outline: 2px solid rgba(29, 138, 139, .35); outline-offset: 2px; }
+
+/* Variantes de genotipo en resultados */
+.result-meta { align-items: flex-start; }
+.variants { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; flex: 1 1 100%; width: 100%; min-width: 0; }
+.variant-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 100%; min-width: 0; }
+.variant-row .geno { overflow-wrap: anywhere; }
+.variant-pct { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Barra de deshacer F1 */
+.undo-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+  margin: 0 0 12px; padding: 9px 12px;
+  background: var(--plum-soft); border: 1px solid #e6cfd8; border-radius: 12px;
+  color: var(--plum-dark); font-size: 13px; line-height: 1.4;
+}
+
+/* Resultados extra plegados */
+.more-results { margin-top: 12px; }
+.more-results > summary {
+  cursor: pointer; padding: 9px 2px; font-size: 13.5px; font-weight: 650; color: var(--plum); user-select: none;
+}
+.more-results[open] > summary { margin-bottom: 4px; }
+
+/* Botones y objetivos táctiles más cómodos */
+.chip { padding: 8px 14px; }
+.link-btn { padding: 8px 12px; }
+.btn.small { padding: 8px 13px; }
+.more-btn { padding: 10px 16px; }
+.dialog-close { width: 40px; height: 40px; }
+.swap-btn { width: 44px; height: 44px; }
+.adv summary { padding: 6px 0; }
+.detail-details summary { padding: 6px 0; }
+.adv-reset { padding: 8px 0; }
+.allele-pair select { padding: 7px 6px; }
+.locus-group-title { color: var(--muted); font-size: 11.5px; }
+.locus-help { margin: 8px 0 2px; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+
+/* Ficha: foto con proporción estable para evitar saltos (CLS) */
+.dialog-photo-main { aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #efe7da; }
+.dialog-photo-main img {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+  border: 0; border-radius: 0; background: #efe7da;
+}
+.photo-note { color: var(--muted); }
+
+/* Recetas */
+.recipe-eggs {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--teal-soft); color: var(--teal-dark);
+  font-size: 11.5px; font-weight: 650; white-space: nowrap;
+}
+.recipes-note { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+/* Estado vacío de la rejilla */
+.empty-state { grid-column: 1 / -1; margin-top: 0; }
+.empty-state p { margin: 0 0 10px; }
+
+/* Tablas y código */
+.table-scroll { border-radius: 10px; }
+.table-scroll:focus-visible { outline-offset: 3px; }
+.compare-table code { font-family: var(--font-mono); font-size: 12px; background: #f3ece3; color: #4a3c35; padding: 1px 6px; border-radius: 6px; }
+.genes-table code { font-size: 12.5px; }
+
+/* Inputs a 16 px en móvil para evitar el zoom automático de iOS */
+@media (max-width: 560px) {
+  .search input, .select, .allele-pair select { font-size: 16px; }
+}
+
+/* Hero más compacto en móvil */
+@media (max-width: 560px) {
+  .hero { padding: 18px 0 16px; }
+  .brand-mark { width: 42px; height: 42px; border-radius: 12px; }
+  .brand-mark svg { width: 24px; height: 24px; }
+  .eyebrow { font-size: 10.5px; letter-spacing: .09em; }
+  .lede { margin-top: 10px; font-size: 13.5px; line-height: 1.45; }
+  .tabs { margin-top: 14px; padding: 4px; gap: 4px; border-radius: 14px; }
+  .tab { padding: 8px 10px; font-size: 12.5px; border-radius: 10px; }
+}
+
+/* Selector de objetivo: carril horizontal en móvil */
+@media (max-width: 700px) {
+  .target-picker {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -13px;
+    padding: 2px 13px 8px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .target-chip { flex: none; scroll-snap-align: start; }
+}
+
+/* Objetivos táctiles grandes en dispositivos táctiles */
+@media (pointer: coarse) {
+  .tab, .chip, .target-chip, .link-btn, .btn, .more-btn, .dialog-close, .swap-btn, .select { min-height: 44px; }
+  .adv summary, .detail-details summary { min-height: 40px; display: flex; align-items: center; }
+  .adv-reset { min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+/* Fondo del diálogo sin desenfoque costoso en móvil o con transparencia reducida */
+@media (max-width: 560px) {
+  .dialog::backdrop { backdrop-filter: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dialog::backdrop { backdrop-filter: none; }
 }

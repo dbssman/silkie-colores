@@ -64,7 +64,7 @@
 
     /* -------------------------------------------------------------- BLANCOS */
     {
-      id: 'blanco', name: 'Blanco recesivo', alias: 'Weiß · Recessive white · Blanco', group: 'blanco', model: 'modeled',
+      id: 'blanco', name: 'Blanco recesivo', alias: 'Weiß · Recessive white', group: 'blanco', model: 'modeled',
       badges: ['Recesivo', 'Epistático', 'c/c'],
       genotype: { C: ['c', 'c'] },
       tagline: 'c/c: el blanco típico de la sedosa. Tapa todo el patrón.',
@@ -111,7 +111,7 @@
       badges: ['Dominante incompleto', 'Bl/bl⁺'],
       genotype: { Bl: ['Bl', 'bl'] },
       tagline: 'Bl/bl⁺: el negro diluido a gris azulado.',
-      description: 'El azul es el heterocigoto del gen Bl (incompleto dominante): Bl/bl⁺ es azul; Bl/Bl es splash; bl⁺/bl⁺ es la base sin diluir. No es recesivo, así que no hay «portadores» de azul: quien tiene un Bl ya se ve azul.',
+      description: 'El azul es el heterocigoto del gen Bl (incompleto dominante): Bl/bl⁺ es azul; Bl/Bl es splash; bl⁺/bl⁺ es la base sin diluir. No es recesivo, así que no hay «portadores» de azul: quien tiene un Bl ya se ve azul (o splash, si tiene dos).',
       howTo: [
         'Azul × azul → 25 % negro, 50 % azul, 25 % splash.',
         'Azul × negro → 50 % azul, 50 % negro.',
@@ -155,19 +155,19 @@
       badges: ['Recesivo', 'Ligado al sexo (Z)', 'ch'],
       genotype: { Choc: ['ch', 'ch'] },
       tagline: 'Gen recesivo ligado al sexo (Z): ch.',
-      description: 'Marrón chocolate uniforme; en la sedosa chocolate el estándar alemán admite piel y cara parduzcas en lugar del azul-negro habitual. El gen ch está en el cromosoma Z y es recesivo: los machos necesitan dos dosis (ch/ch); las hembras, una sola (ch/W) porque solo tienen un Z.',
+      description: 'Marrón chocolate uniforme; en la sedosa chocolate el estándar alemán admite piel y cara parduzcas en lugar del negro azulado habitual. El gen ch está en el cromosoma Z y es recesivo: los machos necesitan dos dosis (ch/ch); las hembras, una sola (ch/W) porque solo tienen un Z.',
       howTo: [
         'Chocolate × chocolate → 100 % chocolate.',
         'Gallo chocolate × gallina normal → TODAS las hijas son chocolate (50 % de la descendencia); los hijos salen negros portadores (Ch⁺/ch).',
         'Gallo normal × gallina chocolate → ningún hijo chocolate: los machos son portadores Ch⁺/ch y las hembras normales.',
         'Gallo chocolate × gallina portadora Ch⁺/ch → 50 % chocolate en machos y 50 % en hembras.',
       ],
-      gotcha: 'Por ir en Z, el chocolate se transmite «al revés» que los genes autosómicos: las hijas lo heredan siempre del padre. No confundir con el alelo dun (Iᴰ) del locus blanco dominante, que da un chocolate grisáceo en otras razas.',
+      gotcha: 'Por ir en Z, el chocolate se transmite «al revés» que en los genes autosómicos: las hijas lo heredan siempre del padre. No confundir con el alelo dun (Iᴰ) del locus blanco dominante, que da un chocolate grisáceo en otras razas.',
     },
 
     /* ------------------------------------------------------------- PATRONES */
     {
-      id: 'cuco', name: 'Cuco', alias: 'Gesperbert · Cuckoo · Barrado', group: 'patron', model: 'modeled',
+      id: 'cuco', name: 'Cuco', alias: 'gesperbert · Cuckoo · Barrado', group: 'patron', model: 'modeled',
       badges: ['Dominante', 'Ligado al sexo (Z)', 'B'],
       genotype: { B: ['B', 'B'] },
       tagline: 'Gen B, dominante ligado al sexo (Z): barrado transversal.',
@@ -181,7 +181,7 @@
       gotcha: 'La dirección del cruce importa: el gen B de la gallina pasa a sus hijos varones, pero no a sus hijas (que heredan el Z del padre). Las cuco no tienen la piel negra típica de la sedosa; es genética, no un defecto.',
     },
     {
-      id: 'moteado', name: 'Moteado', alias: 'Mottled · Getupft', group: 'patron', model: 'modeled',
+      id: 'moteado', name: 'Moteado', alias: 'Getupft · Mottled', group: 'patron', model: 'modeled',
       badges: ['Recesivo', 'mo/mo'],
       genotype: { Mo: ['mo', 'mo'] },
       tagline: 'mo/mo: puntas blancas que crecen con las mudas.',
@@ -192,13 +192,13 @@
         'Portador × portador → 25 % moteado.',
         'Moteado × portador → 50 % moteado.',
       ],
-      gotcha: 'Los jóvenes casi no muestran moteado y los portadores pueden tener un «falso moteado» juvenil que desaparece tras la muda. No confundir con paint: el moteado es recesivo y da puntas blancas; el paint da manchas negras sobre blanco.',
+      gotcha: 'Los jóvenes casi no muestran moteado; algunos portadores Mo⁺/mo pueden mostrar un moteado tenue de jóvenes que desaparece tras la muda (no los descartes hasta el plumaje adulto). No confundir con paint: el moteado es recesivo y da puntas blancas; el paint da manchas negras sobre blanco.',
     },
     {
       id: 'paint', name: 'Paint · Dálmata', alias: 'Weiß-schwarzgefleckt · Paint · Dálmata', group: 'patron', model: 'modeled', caveat: 'paint',
       badges: ['Genética no resuelta', 'Modelo aprox.', 'Iᴾ/i⁺'],
       genotype: { I: ['P', 'i'] },
-      tagline: 'Blanco con manchas negras. Reconocida en el estándar alemán; su gen sigue sin identificarse.',
+      tagline: 'Blanco con manchas negras. Variedad incluida en el estándar alemán; su gen sigue sin identificarse.',
       description: 'Reconocida en el estándar alemán como weiß-schwarzgefleckt y muy popular en EE. UU. como Paint; «dálmata» es el nombre coloquial. Es blanco con manchas negras bien delimitadas, repartidas por el cuerpo. No es splash (manchas azuladas) ni moteado (puntas blancas).',
       howTo: [
         'Paint × paint → la mayoría paints de manchas pequeñas + algunos negros («black paint», a veces con alguna pluma blanca) + algún blanco casi sin manchas («few-spot»).',
@@ -207,14 +207,14 @@
         'Para manchas más grandes: «black paint» de buena calidad × paint, o seleccionar los paints más manchados.',
         'Evitar cruzar con azul: produce splash-paint y patrones sucios.',
       ],
-      gotcha: 'Los paints suelen tener «agujeros de pigmento»: motas rosadas en piel y puntas de dedos, e iris con zonas claras. Forman parte del patrón y se pueden reducir seleccionando (piel muy negra, sin agujeros). La herencia exacta no está estudiada: los porcentajes de la calculadora son un modelo simplificado.',
+      gotcha: 'Los paints suelen tener «agujeros de pigmento»: motas rosadas en piel y puntas de dedos, e iris con zonas claras. Forman parte del patrón y se pueden reducir seleccionando (piel muy negra, sin agujeros). La herencia exacta no está resuelta: los porcentajes de la calculadora son un modelo simplificado.',
     },
     {
-      id: 'paint-few', name: 'Paint pocas manchas', alias: 'Few-spot · Solid white paint', group: 'patron', model: 'modeled', caveat: 'paint',
+      id: 'paint-few', name: 'Paint few-spot', alias: 'Pocas manchas · Solid white paint', group: 'patron', model: 'modeled', caveat: 'paint',
       badges: ['Genética no resuelta', 'Modelo aprox.', 'Iᴾ/Iᴾ'],
       genotype: { I: ['P', 'P'] },
       tagline: 'Paint homocigoto en el modelo: casi blanco, con una mancha mínima.',
-      description: 'Los criadores lo llaman «solid white paint» o «few-spot» (por analogía con el caballo appaloosa). Es un paint casi totalmente blanco, con una o muy pocas plumas negras. En el modelo de dominancia incompleta sería Iᴾ/Iᴾ.',
+      description: 'Los criadores lo llaman «solid white paint» o «few-spot» (por analogía con la raza Appaloosa). Es un paint casi totalmente blanco, con una o muy pocas plumas negras. En el modelo de dominancia incompleta sería Iᴾ/Iᴾ.',
       howTo: [
         'Paint × paint ≈ 25 % few-spot (modelo).',
         'Few-spot × paint ≈ 50 % paint / 50 % few-spot (modelo).',
@@ -228,8 +228,8 @@
       id: 'perdiz', name: 'Perdiz', alias: 'Wildfarbig · Partridge', group: 'perdiz', model: 'modeled',
       badges: ['Recesivo en E', 'eᵇ/eᵇ'],
       genotype: { E: ['eb', 'eb'] },
-      tagline: 'eᵇ/eᵇ: base «partridge» dorada, con stippling negro.',
-      description: 'Base perdiz (eᵇ/eᵇ, antes partridge/brown): la gallina muestra el pecho moteado de negro en vez de salmón; el gallo es tipo wildtype con más jaspeado. En sedosas el estándar alemán lo llama wildfarbig; el patrón fino (ribetes, jaspeado) depende de Pg, Ml, Co y de la selección.',
+      tagline: 'eᵇ/eᵇ: base «partridge» dorada, con punteado negro (stippling).',
+      description: 'Base perdiz (eᵇ/eᵇ, antes partridge/brown): la gallina muestra el pecho moteado de negro en vez de salmón; el gallo es tipo silvestre (wildtype) con más jaspeado. En sedosas el estándar alemán lo llama wildfarbig; el patrón fino (ribetes, jaspeado) depende de Pg, Ml, Co y de la selección.',
       howTo: [
         'Perdiz × perdiz → 100 % perdiz (si son puros).',
         'Negro × perdiz → F1 negros E/eᵇ portadores; F1 × F1 → 25 % perdiz, 50 % negros portadores, 25 % negros.',
@@ -253,7 +253,7 @@
 
     /* ------------------------------------------------------------- COMBINADOS */
     {
-      id: 'mauve', name: 'Mauve', alias: 'Azul + chocolate · Malva · Mauve', group: 'combo', model: 'modeled',
+      id: 'mauve', name: 'Mauve', alias: 'Azul + chocolate · Malva', group: 'combo', model: 'modeled',
       badges: ['Combinación', 'Bl/bl⁺ + ch'],
       genotype: { Bl: ['Bl', 'bl'], Choc: ['ch', 'ch'] },
       tagline: 'Azul (Bl/bl⁺) + chocolate (ch/ch o ch/W): tono malva grisáceo.',
@@ -261,7 +261,7 @@
       howTo: [
         'Mauve × mauve → 25 % chocolate, 50 % mauve, 25 % splash chocolate (modelo).',
         'Azul × chocolate: el resultado depende del sexo de los padres y de qué portadores haya; lo más fácil es partir de mauve o de un azul portador de chocolate.',
-        'Para conseguir un macho mauve necesitas chocolate en ambos lados (ch/ch o portador × hembra ch/W…).',
+        'Para conseguir un macho mauve hace falta que la madre sea chocolate (ch/W) y el padre sea chocolate o portador (ch/ch o Ch⁺/ch), y que además se herede el gen azul (Bl) en dosis única.',
       ],
       gotcha: 'Depende de dos genes (Bl y choc) y del sexo; los porcentajes varían mucho según la dirección del cruce. No confundir «mauve» con «dun» (Iᴰ), que es otro gen.',
     },
@@ -296,15 +296,15 @@
       gotcha: 'Poligénico y dependiente de la línea; proporciones solo orientativas.',
     },
     {
-      id: 'mille-fleur', name: 'Mille fleur · Calicó', alias: 'Mille fleur · Calico', group: 'complejo', model: 'manual',
+      id: 'mille-fleur', name: 'Mille fleur · Calicó', alias: 'Mille fleur · Calicó', group: 'complejo', model: 'manual',
       genotype: null,
       genotypeText: 'eᵇ/eᵇ · mo/mo + Pg/Ml/Co (aprox.)',
       badges: ['Complejo', 'Orientativo', 'En desarrollo'],
       tagline: 'Perdiz + moteado + genes de patrón: variedad en desarrollo, poligénica.',
       description: 'El mille fleur (o calicó en algunas líneas) combina una base perdiz con moteado recesivo (mo/mo) y genes de patrón (Pg, Ml, Co) que ordenan las motas. En sedosas es una variedad en desarrollo, no reconocida en todos los estándares.',
       howTo: [
-        'Se trabaja a partir de perdiz moteada o cruzando perdiz × moteado y recriando: perdiz × moteado → F1 perdiz portador de mo (Mo⁺/mo).',
-        'F1 × F1 → aparecen mo/mo sobre base perdiz (aprox. 1/16 del total, si además segregas eᵇ y los modificadores).',
+        'Se trabaja a partir de perdiz moteada o cruzando perdiz × moteado y recriando: perdiz (eᵇ/eᵇ) × moteado (E/E, mo/mo) → F1 negros E/eᵇ Mo⁺/mo (portadores de perdiz y de moteado).',
+        'F1 × F1 → 1/16 del total son eᵇ/eᵇ mo/mo (perdiz moteada), antes de contar los modificadores de patrón.',
         'Seleccionar las plumas con mota bien definida y patrón regular; el resultado es muy variable.',
       ],
       gotcha: 'Es el ejemplo claro de color poligénico: la calculadora automática no lo cubre. Trabaja con líneas ya establecidas si quieres resultados rápidos.',
@@ -315,7 +315,7 @@
   DATA.guide = {
     reading: [
       'Cada gen se escribe con dos alelos separados por «/»: uno del padre y otro de la madre. Ejemplo: <b>E/E</b> (negro), <b>Bl/bl⁺</b> (azul), <b>c/c</b> (blanco recesivo).',
-      'El superíndice <b>+</b> marca el alelo wildtype o «normal» (el que no cambia el color). Las mayúsculas suelen ser dominantes; las minúsculas, recesivas.',
+      'El superíndice <b>+</b> marca el alelo silvestre (wildtype) o «normal» (el que no cambia el color). Las mayúsculas suelen ser dominantes; las minúsculas, recesivas.',
       'En los genes ligados al sexo (Z), el macho es <b>ZZ</b> (dos alelos) y la hembra es <b>ZW</b> (un solo alelo Z, el W no lleva información). Por eso escribimos <b>ch/W</b> o <b>B/W</b> en hembras.',
       '<b>Portador</b> = lleva un alelo recesivo que no se ve (p. ej. un negro Lav⁺/lav). <b>F1</b> = hijos del primer cruce; <b>F2</b> = hijos de cruzar F1 entre sí.',
       'Las probabilidades son las de cada huevo, sumando todos los genes de forma independiente. Con pocos pollitos la realidad puede alejarse mucho de los porcentajes.',
@@ -327,11 +327,11 @@
         ['Genotipo', 'c/c (recesivo)', 'I/I (dominante)'],
         ['Fenotipo', 'Blanco puro', 'Blanco puro'],
         ['Blanco × blanco', '100 % blanco', '100 % blanco'],
-        ['Blanco × negro', '100 % negros portadores (C⁺/c) de color', '100 % I/i⁺: blancos con motas negras'],
-        ['Blanco × blanco heterocigoto', '—', 'I/i⁺ × I/i⁺ → 25 % blanco, 50 % con motas, 25 % negro'],
+        ['Blanco × negro', '100 % negros de color (C⁺/c), portadores de blanco recesivo', 'Si el blanco es I/I: 100 % I/i⁺, blancos con motas negras'],
+        ['Blanco × blanco (I/i⁺ × I/i⁺)', '—', '25 % I/I blanco, 50 % I/i⁺ con motas, 25 % negro'],
         ['Qué lo delata', 'Cruce de prueba con negro: salen crías de color', 'Cruce de prueba con negro: salen blancas o con motas'],
       ],
-      note: 'El blanco recesivo tapa cualquier patrón (azul, perlgrau, moteado, perdiz…): un blanco puede ser portador oculto de casi todo. El blanco dominante en heterocigosis (I/i⁺) solo inhibe el negro y deja motas; no inhibe el rojo.',
+      note: 'El blanco recesivo tapa cualquier patrón (azul, perlgrau, moteado, perdiz…): un blanco puede ser portador oculto de casi todo. El blanco dominante en heterocigosis (I/i⁺) solo inhibe el negro y deja motas; no inhibe el rojo. Un solo pollito no basta para concluir un cruce de prueba: hacen falta varios descendientes.',
     },
     paint: {
       title: 'Dálmata / Paint: lo que dice la ciencia',
@@ -352,8 +352,8 @@
             '<b>Paint × negro</b> usado para mejorar tipo, alas y melanización: se obtienen paints y negros, y las manchas suelen crecer al mejorar la melanización.',
             '<b>Paint × blanco recesivo</b> de línea negra/plateada: blancos más limpios y menos «agujeros de pigmento».',
             'Los <b>agujeros de pigmento</b> (piel rosada, puntas de dedos e iris con zonas claras) son típicos del complejo paint; se pueden reducir seleccionando piel muy negra y sin agujeros.',
-            'El <b>azul</b> en líneas paint produce «splash-paint» y manchas sucias: mejor evitarlo si el splash está reconocido en tu país.',
-            'La investigadora Sigrid van Dort cree que el paint es probablemente un alelo del blanco dominante (las líneas de EE. UU. y Holanda vienen de cruces con White Leghorn) y que se comporta como un dominante incompleto, pero un cruce paint × perdiz no dio pyle, así que la explicación simple I/i⁺ es dudosa. La conclusión honesta: <b>usa el modelo como guía y anota tus propios resultados</b>.',
+            'El <b>azul</b> en líneas paint produce «splash-paint» y manchas sucias: mejor evitarlo (y no usar para cría los paints con aspecto de splash).',
+            'La investigadora Sigrid van Dort cree que el paint es probablemente un alelo del blanco dominante (las líneas de EE. UU. y Holanda vienen de cruces con White Leghorn) y que se comporta como un dominante incompleto, pero un cruce paint × perdiz no dio pyle (plumas de color salmón en el pecho), así que la explicación simple I/i⁺ es dudosa. La conclusión honesta: <b>usa el modelo como guía y anota tus propios resultados</b>.',
           ],
         },
       ],
@@ -371,7 +371,7 @@
       ],
     },
     extraGenes: [
-      { symbol: 'Co · Columbian', effect: 'Restringe el negro a cola/cuello y aclara el patrón; base de buff y de muchos colores «columbian».' },
+      { symbol: 'Co · Columbian', effect: 'Restringe el negro a cola/cuello y aclara el patrón; base de buff y de muchos patrones columbian (p. ej. buff columbian).' },
       { symbol: 'Db · Darkbrown', effect: 'Restringe el negro (sobre todo en machos) y colabora en buff, perdiz y patrones.' },
       { symbol: 'Mh · Mahogany', effect: 'Intensifica el dorado hacia rojo (base del rojo).' },
       { symbol: 'Pg · Pattern', effect: 'Ordena el pigmento en ribetes concéntricos (ribeteado/perdiz).' },

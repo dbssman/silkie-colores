@@ -417,7 +417,9 @@
         rec.prob += st.p;
         if (st.p > rec.bestP) { rec.bestP = st.p; rec.best = st.g; }
         const vk = fmtGenotype(st.g);
-        rec.variants.set(vk, (rec.variants.get(vk) || 0) + st.p);
+        let vrec = rec.variants.get(vk);
+        if (!vrec) { vrec = { p: 0, carriers: carriersOf(st.g) }; rec.variants.set(vk, vrec); }
+        vrec.p += st.p;
         agg[sex].set(ph.id, rec);
       }
     }
@@ -432,6 +434,19 @@
       const pf = f ? f.prob : 0;
       const carrM = m ? carriersOf(m.best) : [];
       const carrF = f ? carriersOf(f.best) : [];
+      // Variantes de genotipo combinando ambos sexos (probabilidad global por huevo)
+      const vmap = new Map();
+      const addVars = (rec) => {
+        if (!rec) return;
+        for (const [label, v] of rec.variants) {
+          const key = label + '|' + v.carriers.join(',');
+          let cur = vmap.get(key);
+          if (!cur) { cur = { label, carriers: v.carriers.slice(), p: 0 }; vmap.set(key, cur); }
+          cur.p += 0.5 * v.p;
+        }
+      };
+      addVars(m); addVars(f);
+      const variants = Array.from(vmap.values()).sort((a, b) => b.p - a.p || a.label.localeCompare(b.label, 'es'));
       list.push({
         id,
         name: sample.name,
@@ -445,6 +460,7 @@
         genoF: f ? fmtGenotype(f.best) : null,
         multiM: m ? m.variants.size > 1 : false,
         multiF: f ? f.variants.size > 1 : false,
+        variants,
         carrM,
         carrF,
       });
@@ -458,7 +474,11 @@
 
     const result = {
       list,
-      f1: { rooster: topM ? topM.best : null, hen: topF ? topF.best : null },
+      f1: {
+        rooster: topM ? topM.best : null,
+        hen: topF ? topF.best : null,
+        uniform: list.length === 1 && list[0].overall > 0.999999,
+      },
       hasPaintParent: [pa, pb].some((g) => g.I.includes('P')),
     };
     cache.set(key, result);
