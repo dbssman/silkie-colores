@@ -892,3 +892,52 @@ button.lookalike-media:hover img { transform: scale(1.05); }
 /* Fuentes en dos columnas cuando hay muchas */
 .source-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2px 24px; align-content: start; }
 .source-item { padding-bottom: 10px; }
+
+/* ==========================================================================
+   Plumaje: variantes rizada y satin
+   ========================================================================== */
+.plumage-cards { display: flex; flex-direction: column; gap: 18px; margin-bottom: 22px; }
+.plumage-card {
+  display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; align-items: start;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--shadow);
+}
+.plumage-figure { position: relative; }
+.plumage-figure svg { display: block; width: 100%; height: auto; border-radius: 16px; }
+.plumage-fig-tag {
+  position: absolute; left: 10px; bottom: 10px;
+  background: rgba(255, 253, 249, .86); color: #6a5d55;
+  font-size: 10px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+}
+.plumage-body .alias { margin: 0 0 2px; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: #7c6f66; font-weight: 650; }
+.plumage-body h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(24px, 3vw, 30px); line-height: 1.1; }
+.plumage-body h4 { margin: 16px 0 4px; font-size: 13.5px; color: var(--plum); font-weight: 750; }
+.plumage-tagline { margin: 10px 0 12px; font-size: 15px; font-weight: 600; color: #3b322d; line-height: 1.45; }
+.plumage-desc { margin: 12px 0 0; font-size: 14.5px; line-height: 1.6; color: #3f3631; }
+.plumage-body .howto { margin: 4px 0 12px; padding-left: 20px; font-size: 14px; line-height: 1.55; color: #3f3631; display: flex; flex-direction: column; gap: 5px; }
+.plumage-body .howto li::marker { color: var(--plum); }
+
+.plumage-calc {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 22px; box-shadow: var(--shadow); margin-bottom: 18px;
+}
+.plumage-calc-head h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: clamp(24px, 3vw, 30px); line-height: 1.1; }
+.plumage-calc-head .sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 860px; }
+.plumage-calc-head code { font-family: var(--font-mono); font-size: 12.5px; background: #f3ece3; color: #4a3c35; padding: 1px 6px; border-radius: 6px; }
+.parents.plumage-parents { grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; align-items: start; }
+.plumage-parents .parent-card { min-width: 0; }
+.plumage-parents .parent-geno .carrier-line { white-space: normal; }
+.plumage-f2 { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+.plumage-f2 h4 { margin: 0 0 4px; font-size: 15px; color: var(--plum); }
+.plumage-f2 .recipes-note { margin: 0 0 10px; }
+
+@media (max-width: 860px) {
+  .plumage-card { grid-template-columns: 1fr; gap: 14px; }
+  .plumage-figure { width: 100%; max-width: 380px; margin-inline: auto; }
+}
+@media (max-width: 560px) {
+  .parents.plumage-parents { grid-template-columns: 1fr; }
+  .plumage-calc { padding: 16px; }
+  .plumage-card { padding: 14px; }
+}

@@ -13,11 +13,12 @@
   const locusByKey = {};
   D.loci.forEach((l) => { locusByKey[l.key] = l; });
 
-  const TABS = ['colores', 'cruzar', 'conseguir', 'guia'];
+  const TABS = ['colores', 'cruzar', 'conseguir', 'plumaje', 'guia'];
   const DOC_TITLES = {
     colores: 'Colores de sedosas · Guía rápida de cría',
     cruzar: 'Cruzar dos colores · Colores de sedosas',
     conseguir: '¿Qué cruzo para conseguir…? · Colores de sedosas',
+    plumaje: 'Variantes de plumaje: rizada y satin · Colores de sedosas',
     guia: 'Genética 101 · Colores de sedosas',
   };
 
@@ -51,6 +52,9 @@
     advOpen: { A: false, B: false },
     detailOpen: false,
     dialogColor: null,
+    plumageA: 'rizada',
+    plumageB: 'sedosa',
+    plumageF2: false,
   };
 
   /* ------------------------------------------------------------------ *
@@ -177,6 +181,7 @@
    *  URL, historial y pestañas
    * ------------------------------------------------------------------ */
   function hashForState() {
+    if (state.tab === 'plumaje') return '#plumaje/' + state.plumageA + '/' + state.plumageB;
     if (state.tab === 'conseguir') return '#conseguir/' + state.target;
     if (state.tab === 'cruzar') {
       const a = G.findColorForGenotype(state.parents.A.geno);
@@ -204,6 +209,11 @@
         colorById[parts[1]].model !== 'manual' && colorById[parts[2]].model !== 'manual') {
       res.a = parts[1];
       res.b = parts[2];
+    }
+    if (tab === 'plumaje') {
+      const pids = (D.plumage.types || []).map((t) => t.id);
+      if (parts[1] && pids.includes(parts[1])) res.pA = parts[1];
+      if (parts[2] && pids.includes(parts[2])) res.pB = parts[2];
     }
     return res;
   }
@@ -255,6 +265,13 @@
     if (changedTarget) {
       renderTargetPicker();
       renderTarget();
+    }
+    if ((p.pA && p.pA !== state.plumageA) || (p.pB && p.pB !== state.plumageB)) {
+      if (p.pA) state.plumageA = p.pA;
+      if (p.pB) state.plumageB = p.pB;
+      state.plumageF2 = false;
+      syncPlumageParents();
+      renderPlumageResults();
     }
     setTab(p.tab, { keepUrl: true, keepScroll: true });
   }
@@ -882,6 +899,161 @@
   }
 
   /* ------------------------------------------------------------------ *
+   *  PLUMAJE — variantes: rizada (frizzle) y satin (pluma lisa)
+   * ------------------------------------------------------------------ */
+  const plumageById = {};
+  D.plumage.types.forEach((t) => { plumageById[t.id] = t; });
+  function plumageType(id) { return plumageById[id] || D.plumage.types[0]; }
+
+  function plumageSVG(kind) {
+    if (kind === 'rizada') {
+      return '<svg viewBox="0 0 260 200" role="img" aria-label="Ilustración esquemática de plumas sedosas rizadas">' +
+        '<defs><linearGradient id="plGradR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf3ea"/><stop offset="1" stop-color="#ecd9c8"/></linearGradient></defs>' +
+        '<rect width="260" height="200" rx="18" fill="url(#plGradR)"/>' +
+        '<g fill="none" stroke="#6f2646" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M130 176 C 128 152 132 132 130 104"/>' +
+          '<path d="M130 152 C 104 156 82 146 74 128 C 92 126 106 128 116 138 C 122 144 118 154 108 150"/>' +
+          '<path d="M130 124 C 102 124 78 110 72 90 C 92 90 108 96 118 108 C 124 116 118 126 108 122"/>' +
+          '<path d="M130 98 C 108 96 90 82 88 62 C 104 62 118 72 124 84 C 128 92 122 98 114 94"/>' +
+          '<path d="M130 152 C 156 156 178 146 186 128 C 168 126 154 128 144 138 C 138 144 142 154 152 150"/>' +
+          '<path d="M130 124 C 158 124 182 110 188 90 C 168 90 152 96 142 108 C 136 116 142 126 152 122"/>' +
+          '<path d="M130 98 C 152 96 170 82 172 62 C 156 62 142 72 136 84 C 132 92 138 98 146 94"/>' +
+        '</g>' +
+        '<g fill="none" stroke="#b57716" stroke-width="3" stroke-linecap="round" opacity=".55">' +
+          '<path d="M112 166 C 120 162 140 162 148 166"/>' +
+        '</g>' +
+        '</svg>';
+    }
+    return '<svg viewBox="0 0 260 200" role="img" aria-label="Ilustración esquemática de una pluma lisa y brillante">' +
+      '<defs>' +
+        '<linearGradient id="plGradS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf4e4"/><stop offset="1" stop-color="#ecd7b8"/></linearGradient>' +
+        '<linearGradient id="plGradF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset=".5" stop-color="#f4e7d3"/><stop offset="1" stop-color="#d9c09c"/></linearGradient>' +
+      '</defs>' +
+      '<rect width="260" height="200" rx="18" fill="url(#plGradS)"/>' +
+      '<path d="M130 22 C 172 58 176 118 132 172 C 88 120 90 60 130 22 Z" fill="url(#plGradF)" stroke="#8b6a45" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<path d="M130 30 L 130 166" stroke="#8b6a45" stroke-width="3" stroke-linecap="round"/>' +
+      '<g stroke="#b3916a" stroke-width="2" stroke-linecap="round" opacity=".65">' +
+        '<path d="M130 62 L 106 78"/><path d="M130 62 L 154 78"/>' +
+        '<path d="M130 86 L 96 108"/><path d="M130 86 L 164 108"/>' +
+        '<path d="M130 112 L 101 132"/><path d="M130 112 L 159 132"/>' +
+        '<path d="M130 136 L 110 152"/><path d="M130 136 L 150 152"/>' +
+      '</g>' +
+      '<path d="M116 56 C 106 76 104 98 110 118" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".7"/>' +
+      '<path d="M196 46 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#b57716" opacity=".65"/>' +
+      '</svg>';
+  }
+
+  function renderPlumageCards() {
+    const host = $('#plumage-cards');
+    if (!host) return;
+    host.innerHTML = D.plumage.cards.map((c) =>
+      '<article class="plumage-card plumage-card--' + c.kind + '">' +
+        '<div class="plumage-figure">' + plumageSVG(c.kind) + '<span class="plumage-fig-tag">Ilustración esquemática</span></div>' +
+        '<div class="plumage-body">' +
+          '<p class="alias">' + esc(c.alias) + '</p>' +
+          '<h3>' + esc(c.name) + '</h3>' +
+          '<div class="badges">' + badgesHTML(c) + '</div>' +
+          '<p class="plumage-tagline">' + esc(c.tagline) + '</p>' +
+          '<div class="geno-box"><span>Genotipo</span><code>' + esc(c.geno) + '</code></div>' +
+          '<p class="plumage-desc">' + esc(c.description) + '</p>' +
+          '<h4>Cómo se consigue</h4><ul class="howto">' + c.howTo.map((h) => '<li>' + esc(h) + '</li>').join('') + '</ul>' +
+          '<div class="callout warn"><strong>Ojo con…</strong> ' + esc(c.gotcha) + '</div>' +
+        '</div>' +
+      '</article>'
+    ).join('');
+    const note = $('#plumage-photo-note');
+    if (note) note.textContent = D.plumage.note;
+  }
+
+  function buildPlumageParents() {
+    ['A', 'B'].forEach((p) => {
+      const card = $('.parent-card[data-plumage-parent="' + p + '"]');
+      if (!card) return;
+      const opts = D.plumage.types.map((t) => '<option value="' + t.id + '">' + esc(t.label) + '</option>').join('');
+      card.innerHTML =
+        '<div class="parent-head">' +
+          '<span class="sex-badge"><span class="sex-ico">' + (p === 'A' ? '♂' : '♀') + '</span>' + (p === 'A' ? 'Gallo · padre' : 'Gallina · madre') + '</span>' +
+          '<span class="swatch md" id="pl-sw-' + p + '" aria-hidden="true"></span>' +
+        '</div>' +
+        '<label class="field-label" for="plumage-' + p + '">Plumaje</label>' +
+        '<select class="select" id="plumage-' + p + '">' + opts + '</select>' +
+        '<h3 class="parent-pheno" id="pl-pheno-' + p + '"></h3>' +
+        '<p class="parent-geno" id="pl-geno-' + p + '"></p>';
+    });
+    syncPlumageParents();
+  }
+
+  function updatePlumageParentSummary(p) {
+    const t = plumageType(state['plumage' + p]);
+    const sw = $('#pl-sw-' + p);
+    if (sw) sw.style.background = G.PLUMAGE_SW[t.swatch] || '#e9dfd2';
+    const ph = $('#pl-pheno-' + p);
+    if (ph) ph.textContent = t.name;
+    const g = $('#pl-geno-' + p);
+    if (g) g.innerHTML = '<span class="geno">' + esc(t.H[0] + '/' + t.H[1] + ' · ' + G.fmtPlumPair(t.F, 'F')) + '</span>' +
+      '<span class="carrier-line">' + esc(t.desc) + '</span>';
+  }
+
+  function syncPlumageParents() {
+    ['A', 'B'].forEach((p) => {
+      const sel = $('#plumage-' + p);
+      if (sel) sel.value = state['plumage' + p];
+      updatePlumageParentSummary(p);
+    });
+  }
+
+  function plumageRowsHTML(list) {
+    return list.map((r) => {
+      const vars = r.genos.length === 1
+        ? '<span class="geno-label">Genotipo:</span> <span class="geno">' + esc(r.genos[0].label) + '</span>'
+        : '<div class="variants"><span class="geno-label">Genotipos posibles:</span>' +
+          r.genos.map((g) => '<span class="variant-row"><span class="geno">' + esc(g.label) + '</span><span class="variant-pct">' + fmtPct(g.p) + '</span></span>').join('') +
+          '</div>';
+      return '<div class="result-row">' + swatchHTML(G.PLUMAGE_SW[r.swatchKey] || '#e9dfd2', 'md') +
+        '<div class="result-main">' +
+          '<div class="result-top"><strong>' + esc(r.name) + '</strong><span class="pct">' + fmtPct(r.p) + '</span></div>' +
+          '<div class="bar"><span style="width:' + (r.p * 100).toFixed(2) + '%"></span></div>' +
+          '<div class="result-meta">' + vars + '</div>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  function renderPlumageResults() {
+    const host = $('#plumage-result');
+    if (!host || !G.plumageCross) return;
+    const ta = plumageType(state.plumageA);
+    const tb = plumageType(state.plumageB);
+    const res = G.plumageCross(ta, tb);
+    let html = '<div class="result-head">' +
+      '<h3 class="result-title">' + esc(ta.name) + ' <span class="x">♂</span> <span class="x">×</span> ' + esc(tb.name) + ' <span class="x">♀</span></h3>' +
+      '<p class="result-sub">Plumaje de la descendencia · genes H y F, autosómicos e independientes del color</p></div>';
+    const warns = [];
+    if (ta.id === 'doble' || tb.id === 'doble') {
+      warns.push('Uno de los progenitores es <b>doble rizada (F/F)</b>: tiene plumas frágiles y no se recomienda para cría. Con una sedosa normal (f⁺/f⁺) toda la descendencia sale rizada F/f⁺.');
+    }
+    const doubleF1 = res.f1.find((r) => r.id === 'doble' || r.id === 'satin-doble');
+    if (doubleF1 && ta.id !== 'doble' && tb.id !== 'doble') {
+      warns.push('Este cruce da un <b>' + fmtPct(doubleF1.p) + ' de doble rizada (F/F)</b>: rizado extremo con plumas frágiles. Para evitar dobles rizadas, cruza la rizada (F/f⁺) con una sedosa normal (f⁺/f⁺).');
+    }
+    if (warns.length) html += warns.map((w) => '<div class="callout warn" style="margin:0 0 12px">' + w + '</div>').join('');
+    html += '<div class="result-list">' + plumageRowsHTML(res.f1) + '</div>';
+    const f1note = res.uniform ? 'La F1 es uniforme: todos los pollitos salen con el mismo plumaje y genotipo.' : 'La F1 no es uniforme: hay varios plumajes posibles.';
+    html += '<div class="result-foot"><p>' + f1note + ' Para la F2 se cruzan los F1 entre sí (media de la población F1 emparejada al azar).</p>' +
+      '<button class="btn ' + (state.plumageF2 ? 'ghost' : 'primary') + '" type="button" id="plumage-f2-btn" aria-expanded="' + (state.plumageF2 ? 'true' : 'false') + '" aria-controls="plumage-f2">' +
+      (state.plumageF2 ? 'Ocultar F2' : 'Ver F2 (F1 × F1) →') + '</button></div>';
+    if (state.plumageF2) {
+      html += '<div class="plumage-f2" id="plumage-f2"><h4>F2 · cruzando los F1 entre sí</h4>' +
+        '<p class="recipes-note">Media de la población F1 emparejada al azar (frecuencias alélicas medias de los F1); si la F1 es uniforme coincide con cruzar la F1 consigo misma.</p>' +
+        '<div class="result-list">' + plumageRowsHTML(res.f2) + '</div></div>';
+    }
+    host.innerHTML = html;
+    const live = $('#plumage-live');
+    if (live) {
+      live.textContent = ta.name + ' por ' + tb.name + ': ' + res.f1.map((r) => r.name + ' ' + fmtPct(r.p)).join(', ') + '.';
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
    *  GUÍA
    * ------------------------------------------------------------------ */
   function creditsSectionHTML() {
@@ -942,7 +1114,7 @@
       return '<div class="lookalike">' + media + '<strong>' + esc(c.name) + '</strong><span>' + esc(x.text) + '</span></div>';
     }).join('');
 
-    const genesRows = D.loci.map((l) =>
+    const genesRows = D.loci.concat(D.plumageLoci || []).map((l) =>
       '<tr><td><code>' + esc(l.key) + '</code></td><td>' + (l.type === 'z' ? 'Z · ligado al sexo' : 'Autosómico') + '</td><td>' + esc(l.summary) + '</td></tr>'
     ).join('');
     const extraChips = gd.extraGenes.map((g) => '<span class="gene-chip"><b>' + esc(g.symbol) + '</b> — ' + esc(g.effect) + '</span>').join('');
@@ -983,6 +1155,15 @@
         '<div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de genes de la sedosa"><table class="compare-table genes-table"><thead><tr><th>Gen</th><th>Herencia</th><th>Qué hace</th></tr></thead><tbody>' + genesRows + '</tbody></table></div>' +
         '<h4>Modificadores de colores complejos</h4><div class="gene-chip-list">' + extraChips + '</div>' +
         '<div class="callout soft">' + gd.extraNote + '</div></article>' +
+
+      '<article class="guide-card wide"><h3>' + D.plumage.guide.title + '</h3><p>' + D.plumage.guide.intro + '</p>' +
+        '<div class="guide-grid" style="gap:14px;margin-top:12px">' +
+          D.plumage.guide.sections.map((sec) =>
+            '<div><h4>' + sec.heading + '</h4><ul class="clean">' + sec.items.map((x) => '<li>' + x + '</li>').join('') + '</ul></div>'
+          ).join('') +
+        '</div>' +
+        '<div class="callout soft">' + D.plumage.guide.note + ' <button type="button" class="link-btn solid" data-goto-tab="plumaje">Abrir la calculadora de plumaje →</button></div>' +
+      '</article>' +
 
       '<article class="guide-card wide"><h3>Glosario rápido</h3><dl class="glossary">' + glossaryHTML + '</dl></article>' +
 
@@ -1032,6 +1213,11 @@
     });
     window.addEventListener('popstate', applyLocation);
     window.addEventListener('hashchange', applyLocation);
+    document.addEventListener('click', (e) => {
+      const g = e.target.closest('[data-goto-tab]');
+      if (!g) return;
+      setTab(g.dataset.gotoTab, { push: true, focus: true });
+    });
 
     const footerCredits = $('#footer-credits');
     if (footerCredits) {
@@ -1138,6 +1324,31 @@
       else if (e.target.closest('#undo-f1-btn')) undoF1();
     });
 
+    // Plumaje: selects de progenitores y F2
+    const plParents = $('#plumage-parents');
+    if (plParents) {
+      plParents.addEventListener('change', (e) => {
+        const sel = e.target.closest('select[id^="plumage-"]');
+        if (!sel) return;
+        const p = sel.id === 'plumage-A' ? 'A' : 'B';
+        state['plumage' + p] = sel.value;
+        state.plumageF2 = false;
+        updatePlumageParentSummary(p);
+        renderPlumageResults();
+        syncUrl('replace');
+      });
+    }
+    const plResult = $('#plumage-result');
+    if (plResult) {
+      plResult.addEventListener('click', (e) => {
+        if (!e.target.closest('#plumage-f2-btn')) return;
+        state.plumageF2 = !state.plumageF2;
+        renderPlumageResults();
+        const b = $('#plumage-f2-btn');
+        if (b) b.focus({ preventScroll: true });
+      });
+    }
+
     // Objetivo
     $('#target-picker').addEventListener('click', (e) => {
       const b = e.target.closest('[data-target]');
@@ -1174,6 +1385,8 @@
       state.parents.A = { geno: G.genotypeFor(colorById[loc.a], 'M'), baseColorId: loc.a };
       state.parents.B = { geno: G.genotypeFor(colorById[loc.b], 'F'), baseColorId: loc.b };
     }
+    if (loc.pA) state.plumageA = loc.pA;
+    if (loc.pB) state.plumageB = loc.pB;
     renderFilters();
     renderGrid();
     renderParentCard('A');
@@ -1182,6 +1395,9 @@
     renderTargetPicker();
     renderTarget();
     renderGuide();
+    renderPlumageCards();
+    buildPlumageParents();
+    renderPlumageResults();
     bind();
     setTab(loc.tab, { keepScroll: true, keepUrl: true });
   }

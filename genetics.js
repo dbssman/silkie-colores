@@ -498,8 +498,100 @@
     return rows;
   }
 
+  /* ------------------------------------------------------------------ *
+   *  Plumaje: H (plumaje sedoso, recesivo) y F (frizzle, incompleto)
+   *  Genes autosómicos independientes del color y del sexo.
+   * ------------------------------------------------------------------ */
+  const PLUMAGE_SW = {
+    sedosa: 'radial-gradient(circle at 34% 28%, #fffdf8 0%, #f4eee2 55%, #e0d4c1 100%)',
+    rizada: 'repeating-radial-gradient(circle at 50% 46%, #f7efe2 0 4px, #d8c0a5 4px 8px)',
+    doble: 'repeating-radial-gradient(circle at 50% 46%, #ead9c2 0 3px, #ad8f6f 3px 6px)',
+    satin: 'linear-gradient(135deg, #fffaf0 0%, #f0e1c9 48%, #d2b690 100%)',
+    'satin-rizada': 'linear-gradient(135deg, #fffaf0 0%, #eeddc2 48%, #ccae86 100%)',
+    'satin-doble': 'linear-gradient(135deg, #ead6bd 0%, #cbb08c 60%, #a3835f 100%)',
+  };
+  function fmtPlumPair(pair, locus) {
+    const lbl = locus === 'H' ? { H: 'H', h: 'h' } : { F: 'F', f: 'f⁺' };
+    return pair.map((a) => lbl[a]).join('/');
+  }
+  function plumagePhenotype(g) {
+    const smooth = g.H.includes('H');
+    const nF = g.F.filter((a) => a === 'F').length;
+    if (smooth) {
+      if (nF === 0) return { id: 'satin', name: 'Pluma lisa (satin)', swatchKey: 'satin' };
+      if (nF === 1) return { id: 'satin-rizada', name: 'Satin rizada', swatchKey: 'satin-rizada' };
+      return { id: 'satin-doble', name: 'Satin doble rizada', swatchKey: 'satin-doble' };
+    }
+    if (nF === 0) return { id: 'sedosa', name: 'Sedosa normal', swatchKey: 'sedosa' };
+    if (nF === 1) return { id: 'rizada', name: 'Sedosa rizada (Frizzle)', swatchKey: 'rizada' };
+    return { id: 'doble', name: 'Doble rizada (F/F)', swatchKey: 'doble' };
+  }
+  function plumageCross(ta, tb) {
+    const rankH = { H: 2, h: 1 };
+    const rankF = { F: 2, f: 1 };
+    const sortH = (p) => p.slice().sort((a, b) => rankH[b] - rankH[a]);
+    const sortF = (p) => p.slice().sort((a, b) => rankF[b] - rankF[a]);
+    const distLocus = (pa, pb, sortFn) => {
+      const m = new Map();
+      for (const a of pa) for (const b of pb) {
+        const k = sortFn([a, b]).join('');
+        m.set(k, (m.get(k) || 0) + 0.25);
+      }
+      return m;
+    };
+    const dH = distLocus(ta.H, tb.H, sortH);
+    const dF = distLocus(ta.F, tb.F, sortF);
+    const f1raw = [];
+    for (const [hk, hp] of dH) for (const [fk, fp] of dF) f1raw.push({ H: hk.split(''), F: fk.split(''), p: hp * fp });
+
+    function aggregate(raw) {
+      const map = new Map();
+      for (const g of raw) {
+        const ph = plumagePhenotype(g);
+        let rec = map.get(ph.id);
+        if (!rec) { rec = { id: ph.id, name: ph.name, swatchKey: ph.swatchKey, p: 0, genos: new Map() }; map.set(ph.id, rec); }
+        rec.p += g.p;
+        const label = fmtPlumPair(g.H, 'H') + ' · ' + fmtPlumPair(g.F, 'F');
+        rec.genos.set(label, (rec.genos.get(label) || 0) + g.p);
+      }
+      return Array.from(map.values())
+        .sort((a, b) => b.p - a.p || a.name.localeCompare(b.name, 'es'))
+        .map((r) => ({
+          id: r.id, name: r.name, swatchKey: r.swatchKey, p: r.p,
+          genos: Array.from(r.genos, ([label, p]) => ({ label, p })).sort((a, b) => b.p - a.p || a.label.localeCompare(b.label, 'es')),
+        }));
+    }
+
+    const f1 = aggregate(f1raw);
+    /* F2: cruce aleatorio de la población F1 (frecuencias alélicas medias de los F1) */
+    const alleleFreq = (raw, locus) => {
+      const fr = {};
+      for (const g of raw) for (const a of g[locus]) fr[a] = (fr[a] || 0) + g.p * 0.5;
+      return fr;
+    };
+    const randLocus = (freq, sortFn) => {
+      const alleles = Object.keys(freq);
+      const out = new Map();
+      for (let i = 0; i < alleles.length; i++) for (let j = i; j < alleles.length; j++) {
+        const a = alleles[i], b = alleles[j];
+        const p = i === j ? freq[a] * freq[a] : 2 * freq[a] * freq[b];
+        if (p <= 0) continue;
+        const k = sortFn([a, b]).join('');
+        out.set(k, (out.get(k) || 0) + p);
+      }
+      return out;
+    };
+    const fH2 = randLocus(alleleFreq(f1raw, 'H'), sortH);
+    const fF2 = randLocus(alleleFreq(f1raw, 'F'), sortF);
+    const f2raw = [];
+    for (const [hk, hp] of fH2) for (const [fk, fp] of fF2) f2raw.push({ H: hk.split(''), F: fk.split(''), p: hp * fp });
+    const f2 = aggregate(f2raw);
+    const uniform = f1.length === 1 && f1[0].p > 0.999999;
+    return { f1, f2, uniform };
+  }
+
   return {
-    AUTO, Z, ALL, RANK, SW,
+    AUTO, Z, ALL, RANK, SW, PLUMAGE_SW, plumagePhenotype, plumageCross, fmtPlumPair,
     clone, fullGenotype, genotypeFor, isHen, sexOf, sameGenotype, findColorForGenotype, swapParents,
     classify, pairLabel, fmtGenotype, carriersOf, labelOf,
     analyzeCross, locusBreakdown,

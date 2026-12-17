@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Colores de sedosas · Guía rápida de cría</title>
-  <meta name="description" content="Guía interactiva de genética de colores de la gallina sedosa (Silkie): explora las capas, cruza dos colores y descubre qué cruzar para conseguir el que quieres.">
+  <meta name="description" content="Guía interactiva de genética de la gallina sedosa (Silkie): colores, cruces, qué cruzar para conseguir cada color y variantes de plumaje (rizada y satin).">
   <meta name="theme-color" content="#2a1422">
   <meta property="og:title" content="Colores de sedosas · Guía rápida de cría">
-  <meta property="og:description" content="Elige una capa, mira su genotipo y descubre qué cruzar para conseguirla. Calculadora de cruces y fichas de todas las variedades de la gallina sedosa.">
+  <meta property="og:description" content="Elige una capa, mira su genotipo y descubre qué cruzar para conseguirla. Calculadora de cruces, fichas de todas las variedades y variantes de plumaje (rizada y satin).">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:image" content="https://dbssman.github.io/silkie-colores/assets/og-image.jpg">
@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://dbssman.github.io/silkie-colores/assets/og-image.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233b1a30'/%3E%3Cpath d='M16 48c0-18 11-33 33-35-1 23-14 35-31 35' fill='none' stroke='%23f6cf9a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 48c8-10 15-17 25-22' fill='none' stroke='%23f6cf9a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261217a">
+  <link rel="stylesheet" href="styles.css?v=20261217b">
 </head>
 <body>
   <header class="hero">
@@ -39,6 +39,7 @@
         <button class="tab is-active" id="tab-colores" role="tab" aria-selected="true" aria-controls="panel-colores" tabindex="0" data-tab="colores">Colores</button>
         <button class="tab" id="tab-cruzar" role="tab" aria-selected="false" aria-controls="panel-cruzar" tabindex="-1" data-tab="cruzar">Cruzar</button>
         <button class="tab" id="tab-conseguir" role="tab" aria-selected="false" aria-controls="panel-conseguir" tabindex="-1" data-tab="conseguir">Conseguir un color</button>
+        <button class="tab" id="tab-plumaje" role="tab" aria-selected="false" aria-controls="panel-plumaje" tabindex="-1" data-tab="plumaje">Plumaje</button>
         <button class="tab" id="tab-guia" role="tab" aria-selected="false" aria-controls="panel-guia" tabindex="-1" data-tab="guia">Genética 101</button>
       </nav>
     </div>
@@ -62,6 +63,9 @@
       <div class="callout soft">
         <strong>¿Y los colores complejos?</strong> Buff, rojo y mille fleur son colores <em>poligénicos</em> (varios genes + selección): están en las tarjetas con la etiqueta «Complejo» y su ficha explica cómo trabajarlos, pero no se calculan con proporciones exactas.
       </div>
+      <div class="callout soft">
+        <strong>¿Sedosa rizada o sedosa satin?</strong> No son colores: son <em>variantes de plumaje</em>. La rizada lleva el gen frizzle (F) y la satin es una sedosa de pluma lisa (H/_) en vez de plumaje sedoso (h/h). Tienen su propia pestaña con fichas y calculadora. <button type="button" class="link-btn solid" data-goto-tab="plumaje">Ver variantes de plumaje →</button>
+      </div>
     </section>
 
     <!-- ===================================================== CRUZAR -->
@@ -84,6 +88,9 @@
       <div id="cross-result" class="result-card"></div>
       <p class="sr-only" id="cross-live" aria-live="polite"></p>
       <div id="cross-detail"></div>
+      <div class="callout soft" style="margin-top:14px">
+        <strong>¿Plumaje?</strong> La sedosa rizada (frizzle, F) y la sedosa satin (pluma lisa, H/_) se heredan con genes autosómicos independientes del color: esta calculadora de colores no los cambia. <button type="button" class="link-btn" data-goto-tab="plumaje">Calculadora de plumaje →</button>
+      </div>
     </section>
 
     <!-- ===================================================== CONSEGUIR -->
@@ -98,12 +105,40 @@
       <div id="target-content"></div>
     </section>
 
+    <!-- ===================================================== PLUMAJE -->
+    <section id="panel-plumaje" class="panel" role="tabpanel" aria-labelledby="tab-plumaje" hidden>
+      <div class="section-head">
+        <div>
+          <h2 tabindex="-1">Variantes de plumaje</h2>
+          <p class="sub">La <strong>sedosa rizada</strong> y la <strong>sedosa satin</strong> no son colores: son variantes de la pluma. Se heredan aparte del color con dos genes autosómicos (H y F), así que puedes combinarlas con cualquier color.</p>
+        </div>
+      </div>
+      <div id="plumage-cards" class="plumage-cards"></div>
+
+      <div class="plumage-calc" id="plumage-calc">
+        <div class="plumage-calc-head">
+          <h3>Calculadora de plumaje</h3>
+          <p class="sub">Elige el plumaje del gallo y de la gallina. Combina los genes autosómicos <code>H</code> (plumaje sedoso, recesivo: h/h = sedosa; H/_ = pluma lisa) y <code>F</code> (frizzle, dominancia incompleta: F/f⁺ = rizada; F/F = doble rizada), independientes entre sí y del color.</p>
+        </div>
+        <div class="parents plumage-parents" id="plumage-parents">
+          <article class="parent-card" data-plumage-parent="A" aria-label="Gallo (padre)"></article>
+          <article class="parent-card" data-plumage-parent="B" aria-label="Gallina (madre)"></article>
+        </div>
+        <div id="plumage-result" class="result-card"></div>
+        <p class="sr-only" id="plumage-live" aria-live="polite"></p>
+      </div>
+
+      <div class="callout soft">
+        <strong>Recuerda:</strong> rizada y satin son variantes de plumaje, no razas ni colores. Los estándares de la sedosa (EE, APA, PCGB, ABA) exigen plumaje sedoso, así que no se presentan como sedosas en exposición. El color y el plumaje se heredan por separado: si combinas ambos rasgos, multiplica las probabilidades de cada calculadora. <span id="plumage-photo-note"></span>
+      </div>
+    </section>
+
     <!-- ===================================================== GUÍA -->
     <section id="panel-guia" class="panel" role="tabpanel" aria-labelledby="tab-guia" hidden>
       <div class="section-head">
         <div>
           <h2 tabindex="-1">Genética 101</h2>
-          <p class="sub">Lo esencial para entender los cruces: cómo se leen las fórmulas, blanco dominante frente a recesivo, el caso del paint, genes ligados al sexo y las fuentes.</p>
+          <p class="sub">Lo esencial para entender los cruces: cómo se leen las fórmulas, blanco dominante frente a recesivo, el caso del paint, genes ligados al sexo, plumaje (rizada y satin) y las fuentes.</p>
         </div>
       </div>
       <div id="guide-content"></div>
@@ -124,9 +159,9 @@
     </div>
   </dialog>
 
-  <script src="data.js?v=20261217a"></script>
-  <script src="images.js?v=20261217a"></script>
-  <script src="genetics.js?v=20261217a"></script>
-  <script src="app.js?v=20261217a"></script>
+  <script src="data.js?v=20261217b"></script>
+  <script src="images.js?v=20261217b"></script>
+  <script src="genetics.js?v=20261217b"></script>
+  <script src="app.js?v=20261217b"></script>
 </body>
 </html>
