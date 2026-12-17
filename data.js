@@ -27,7 +27,7 @@
     { key: 'Lav', name: 'Lav · Perlgrau (lavanda)', short: 'Lav · Perlgrau', type: 'auto', summary: 'Recesivo: lav/lav diluye negro → gris azulado y dorado → crema.', alleles: ['Lav', 'lav'] },
     { key: 'Mo', name: 'Mo · Moteado', short: 'Mo · Moteado', type: 'auto', summary: 'Recesivo: mo/mo pone puntas blancas; tiende a acentuarse con las mudas según línea e individuo.', alleles: ['Mo', 'mo'] },
     { key: 'B', name: 'B · Cuco / Barrado (Z)', short: 'B · Cuco (Z)', type: 'z', summary: 'Dominante ligado al sexo: B = barrado; en sedosas quita la piel negra (cresta roja).', alleles: ['B', 'b'] },
-    { key: 'Choc', name: 'Choc · Chocolate (Z)', short: 'Choc · Chocolate', type: 'z', summary: 'Recesivo ligado al sexo: machos ch/ch, hembras ch/W.', alleles: ['Ch', 'ch'] },
+    { key: 'Choc', name: 'Choc · Chocolate (Z)', short: 'Choc', type: 'z', summary: 'Recesivo ligado al sexo: machos ch/ch, hembras ch/W.', alleles: ['Ch', 'ch'] },
     { key: 'S', name: 'S · Plata (Z)', short: 'S · Plata (Z)', type: 'z', summary: 'Dominante ligado al sexo: S cambia el dorado por plata (perdiz plateada).', alleles: ['S', 's'] },
   ];
 

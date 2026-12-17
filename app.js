@@ -289,7 +289,7 @@
       ? '<div class="card-photo" data-action="open" data-id="' + c.id + '" title="' + esc(im.credit || '') + '">' +
           imgTag(im, { sizes: '(max-width: 560px) 92vw, (max-width: 1180px) 45vw, 270px' }) +
         '</div>'
-      : '<div class="card-cover" aria-hidden="true">' + swatchHTML(ph.swatch, 'xl') + '</div>';
+      : '<div class="card-cover" aria-hidden="true">' + swatchHTML(ph.swatch, 'xl') + '<span class="cover-note">Muestra de color</span></div>';
     const sw = im ? swatchHTML(ph.swatch, 'sm') : '';
     return '<article class="color-card">' +
       '<div class="card-media">' + cover + '</div>' +
