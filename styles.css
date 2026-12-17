@@ -941,3 +941,47 @@ button.lookalike-media:hover img { transform: scale(1.05); }
   .plumage-calc { padding: 16px; }
   .plumage-card { padding: 14px; }
 }
+
+/* ==========================================================================
+   Registro de gallinas + calculadora de huevos
+   ========================================================================== */
+.reg-card .card-body { gap: 8px; }
+.reg-aliases { margin: 0; }
+.reg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.reg-chip { font-size: 11.5px; line-height: 1.35; color: #4f423b; background: #f5efe6; border: 1px solid #e9dfd1; padding: 3px 8px; border-radius: 999px; }
+.reg-chip b { color: var(--plum); font-weight: 700; margin-right: 3px; }
+.reg-card-photo { width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #efe7da; cursor: pointer; display: block; }
+.reg-card-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.reg-card:hover .reg-card-photo img { transform: scale(1.045); }
+.reg-card-photo svg { width: 100%; height: 100%; display: block; }
+.reg-cover { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; }
+.reg-egg {
+  width: 72px; height: 90px; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  box-shadow: inset -6px -8px 14px rgba(60, 40, 20, .15), 0 10px 20px -12px rgba(60, 40, 20, .45);
+  border: 1px solid rgba(60, 45, 30, .12); flex: none;
+}
+.reg-cover-label { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5b4d43; background: rgba(255, 253, 249, .78); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.reg-dialog-top { margin-bottom: 12px; }
+.reg-dialog-cover { aspect-ratio: 16 / 7; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #f3ede4; margin-bottom: 14px; }
+.reg-dialog-cover .reg-cover { padding: 18px; }
+.reg-dialog-cover svg { width: 100%; height: 100%; display: block; }
+#registry-dialog-body h4 { margin: 16px 0 6px; font-size: 13.5px; color: var(--plum); font-weight: 750; }
+#registry-dialog-body .howto { margin: 4px 0 12px; padding-left: 20px; font-size: 14px; line-height: 1.55; color: #3f3631; display: flex; flex-direction: column; gap: 5px; }
+#registry-dialog-body .howto li::marker { color: var(--plum); }
+.reg-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 14px 0 4px; }
+.reg-facts div { background: #f8f3ec; border: 1px solid #ece2d5; border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.reg-facts dt { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.reg-facts dd { margin: 0; font-size: 13px; line-height: 1.4; color: #3b322d; overflow-wrap: anywhere; }
+.reg-shop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px; padding: 12px; border-radius: 14px; background: var(--plum-soft); border: 1px solid #e6cfd8; }
+.reg-shop > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 240px; }
+.reg-shop strong { font-size: 13.5px; color: var(--plum-dark); }
+.reg-shop span { font-size: 13px; color: #3f3631; }
+.reg-shop small { font-size: 11px; line-height: 1.4; color: var(--muted); }
+.reg-shop .btn { white-space: nowrap; text-decoration: none; }
+
+.egg-parents .parent-head { margin-bottom: 4px; }
+.egg-parents .parent-geno .carrier-line { white-space: normal; }
+@media (max-width: 560px) {
+  .reg-egg { width: 60px; height: 76px; }
+  .reg-dialog-cover { aspect-ratio: 16 / 9; }
+}

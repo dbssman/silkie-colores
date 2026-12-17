@@ -590,8 +590,47 @@
     return { f1, f2, uniform };
   }
 
+  /* ------------------------------------------------------------------ *
+   *  Huevos de color: base azul O (oocyan, dominante autosómico) y
+   *  "marrón" como intensidad poligénica aproximada (0 = nada, 3 = muy oscuro).
+   *  Modelo orientativo: el gen O es mendeliano exacto; el marrón es aproximado.
+   * ------------------------------------------------------------------ */
+  function eggCross(ta, tb) {
+    const combos = new Map();
+    const genoMap = new Map();
+    for (const a of ta.O) for (const b of tb.O) {
+      const hasO = a === 'O' || b === 'O';
+      combos.set(hasO, (combos.get(hasO) || 0) + 0.25);
+      const nO = (a === 'O' ? 1 : 0) + (b === 'O' ? 1 : 0);
+      const key = nO === 2 ? 'O/O' : nO === 1 ? 'O/o' : 'o/o';
+      genoMap.set(key, (genoMap.get(key) || 0) + 0.25);
+    }
+    const blueP = combos.get(true) || 0;
+    const nonBlueP = combos.get(false) || 0;
+    const geno = Array.from(genoMap, ([label, p]) => ({ label, p })).sort((a, b) => b.p - a.p || a.label.localeCompare(b.label));
+    const avgBrown = (ta.brown + tb.brown) / 2;
+    const lo = Math.max(0, avgBrown - 0.8);
+    const hi = avgBrown <= 0 ? 0 : Math.min(3, avgBrown + 0.8);
+    function tone(hasBlue, intensity) {
+      if (hasBlue) {
+        if (intensity < 0.35) return 'Azul';
+        if (intensity < 1.15) return 'Verde azulado';
+        if (intensity < 2.0) return 'Verde';
+        if (intensity < 2.65) return 'Verde oliva';
+        return 'Oliva oscuro';
+      }
+      if (intensity < 0.35) return 'Blanco / crema';
+      if (intensity < 1.15) return 'Marrón claro';
+      if (intensity < 2.0) return 'Marrón medio';
+      if (intensity < 2.65) return 'Marrón oscuro';
+      return 'Marrón muy oscuro';
+    }
+    const band = (hasBlue) => [tone(hasBlue, lo), tone(hasBlue, avgBrown), tone(hasBlue, hi)];
+    return { blueP, nonBlueP, geno, avgBrown, brownRange: [lo, hi], blue: band(true), nonBlue: band(false) };
+  }
+
   return {
-    AUTO, Z, ALL, RANK, SW, PLUMAGE_SW, plumagePhenotype, plumageCross, fmtPlumPair,
+    AUTO, Z, ALL, RANK, SW, PLUMAGE_SW, plumagePhenotype, plumageCross, fmtPlumPair, eggCross,
     clone, fullGenotype, genotypeFor, isHen, sexOf, sameGenotype, findColorForGenotype, swapParents,
     classify, pairLabel, fmtGenotype, carriersOf, labelOf,
     analyzeCross, locusBreakdown,

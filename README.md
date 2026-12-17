@@ -1,17 +1,19 @@
-# Colores de sedosas · Guía rápida de cría
+# Registro de gallinas · Colores, capas y variantes
 
-Web interactiva (sin dependencias, funciona offline) para consultar y calcular los colores de la **gallina sedosa (Silkie)** y sus **variantes de plumaje (rizada y satin)**: explora las capas con fotos reales, cruza dos colores, descubre qué cruzar para conseguir el que quieres y calcula la herencia del plumaje.
+Web interactiva, estática y sin dependencias para criadores de gallinas: explora los **colores (capas) y cruces de la sedosa (Silkie)**, sus **variantes de plumaje** (rizada y satin) y un **registro de otras gallinas y cómo obtenerlas** (olive egger, holandesa enana, araucana, marans, etc.), con una **calculadora de huevos de color**. Preparada para añadir razas, capas, variantes y fotos de forma sencilla (ver [`CONTENT.md`](CONTENT.md)).
 
 ## Enlaces
 
-- **Railway (principal):** https://web-production-987caf8f.up.railway.app/
-- **GitHub Pages (espejo):** https://dbssman.github.io/silkie-colores/
+- **GitHub Pages (principal):** https://dbssman.github.io/silkie-colores/
+- **Railway (espejo opcional):** https://web-production-987caf8f.up.railway.app/
 - **Repositorio:** https://github.com/dbssman/silkie-colores
+
+> El despliegue principal es **GitHub Pages** (se actualiza solo con cada push a `main`). El proyecto de Railway existe en el workspace privado del propietario (`Dennis R. Bosmans's Projects`, usuario `dbssman`); es solo un espejo opcional y se puede eliminar si no se usa (ver «Despliegue»).
 
 ## Cómo abrirla en local
 
 - **Lo más rápido:** abre `index.html` en el navegador (doble clic). Todo funciona sin servidor y sin internet.
-- **Con servidor local** (opcional, útil si editas archivos):
+- **Con servidor local** (recomendado si editas contenido):
 
   ```bash
   cd silkie-colores
@@ -25,53 +27,87 @@ No usa frameworks, ni CDN, ni fuentes externas: solo HTML, CSS y JavaScript clá
 
 | Pestaña | Para qué sirve |
 |---|---|
-| **Colores** | 17 fichas con foto de ejemplo (cuando existe una foto libre verificada) o muestra de color: negro, blanco recesivo, blanco dominante, azul, splash, gris perla (perlgrau), chocolate, cuco, moteado, paint/dálmata, paint few-spot, perdiz, perdiz plateada, mauve, buff, rojo y mille fleur. Cada una con genotipo, herencia, cómo se consigue y avisos. |
-| **Cruzar** | Calculadora gallo ♂ × gallina ♀: probabilidades por huevo, genotipos posibles con su porcentaje y portadores, notas por sexo (genes Z), desglose gen a gen, botón **«Cruzar la F1 entre sí»** para ver la F2 con opción de deshacer, y edición avanzada del genotipo de cada progenitor. |
-| **Conseguir un color** | Eliges el color objetivo y ves las parejas que lo producen (ordenadas con criterio de criador: mismo color, colores básicos, resto), con probabilidad, «≈ N huevos para 90 %», portadores de los otros resultados y guía cuando no hay parejas directas. |
-| **Plumaje** | Variantes que no son colores: **sedosa rizada** (frizzle, gen `F`, KRT75, dominancia incompleta) y **sedosa satin** (pluma lisa en una sedosa, gen recesivo `h`/PDSS2; `H/_` = lisa). Incluye fichas con genética, cruces recomendados y avisos (doble rizada `F/F`), y una **calculadora de plumaje** propia (6 tipos de progenitor, F1, aviso de dobles rizadas y F2). |
-| **Genética 101** | Cómo leer las fórmulas, blanco dominante vs recesivo, dálmata/paint (qué se sabe y qué no), reglas de los genes ligados al sexo (Z), plumaje (rizada y satin), tabla de genes (color + plumaje), modificadores, glosario, 36 fuentes y créditos de las fotos. |
+| **Colores** | 17 fichas de capas/colores de la sedosa, con foto de ejemplo (cuando existe una foto libre verificada) o muestra de color: negro, blanco recesivo, blanco dominante, azul, splash, gris perla (perlgrau), chocolate, cuco, moteado, paint/dálmata, paint few-spot, perdiz, perdiz plateada, mauve, buff, rojo y mille fleur. |
+| **Cruzar** | Calculadora gallo ♂ × gallina ♀ para los colores de la sedosa: probabilidades por huevo, genotipos posibles con su porcentaje y portadores, notas por sexo (genes Z), desglose gen a gen, F1 → F2 con deshacer y edición avanzada del genotipo. |
+| **Conseguir un color** | Eliges el color objetivo y ves las parejas que lo producen (ordenadas con criterio de criador), con probabilidad, «≈ N huevos para 90 %», portadores y guía cuando no hay parejas directas. |
+| **Plumaje** | Variantes de plumaje de la sedosa: **rizada** (frizzle, `F`, KRT75, dominancia incompleta) y **satin** (pluma lisa, `H/_`, con el plumaje sedoso recesivo `h`/PDSS2). Fichas, avisos (doble rizada `F/F`) y calculadora de plumaje (F1 + F2). |
+| **Registro** | 18 fichas de otras gallinas/tipos en 4 grupos (**Huevos de color**, **Razas puras**, **Camperas e híbridos**, **Ornamento y variantes**), con datos, descripción, **cómo obtenerla / criarla**, variantes, avisos, enlace a la ficha original de **Avícola Premium** cuando existe y fotos. Incluye **calculadora de huevos de color** (base azul `O` + intensidad de marrón). |
+| **Genética 101** | Cómo leer las fórmulas, blanco dominante vs recesivo, paint, genes ligados al sexo, plumaje, huevos de color, tabla de genes, modificadores, glosario, **48 fuentes** y créditos de las fotos. |
 
-### Detalles útiles
+### Registro: qué hay y de dónde sale
 
-- **Enlaces profundos:** `#cruzar/chocolate/negro` abre directamente ese cruce; `#conseguir/paint` abre el objetivo paint; `#plumaje/rizada/satin` abre la calculadora de plumaje con esos progenitores; los botones «Atrás/Adelante» del navegador recorren pestañas, objetivos y plumaje.
-- **Ligados al sexo (Z):** el gallo es `ZZ` y la gallina `ZW`. La calculadora lo tiene en cuenta (p. ej. gallo chocolate × gallina negra → todas las hijas chocolate y todos los hijos portadores; gallina cuco × gallo negro → 50 % cuco, solo hijos varones).
-- **F1 → F2:** el botón «Cruzar la F1 entre sí» carga el hijo típico y la hija típica como nuevos progenitores; aparece una barra para volver a los padres anteriores. Si la F1 no es uniforme, se indica.
-- **Genotipos posibles:** cuando un fenotipo agrupa varios genotipos (p. ej. «Negro 75 %» en una F2), se listan todos con su porcentaje y sus portadores.
-- **Accesibilidad:** pestañas con navegación por flechas/Inicio/Fin, foco gestionado tras cambiar de pestaña, contraste AA, objetivos táctiles amplios, soporte de `prefers-reduced-motion`.
+- **Referencia de catálogo:** [Avícola Premium](https://avicolapremium.es/) (revisado el **17/12/2026** mediante su API pública de tienda: 15 aves en ese momento — Gallinas de raza, Gallinas camperas y Pollos camperos). Su web indica un pedido mínimo de 10 unidades variadas de la categoría Aves. Los precios y la disponibilidad pueden cambiar; esta web **no está afiliada**.
+- **Fichas disponibles (18):**
+  - *Huevos de color:* Oliver egger (Olive Egger), Campera blue max, Campera green max, Campera doble yema.
+  - *Razas puras:* Araucana, Castellana negra, Ayam Cemani, Holandesa enana (Dutch Bantam), Marans, Ameraucana, Sedosa de Japón (Silkie).
+  - *Camperas e híbridos:* Biblue, Sussex campera, Campera eco, Koloriel (campero de carne).
+  - *Ornamento y variantes:* Silkie satin, Silkie freezer, Zombie.
+- **«Holandesa»:** no aparecía en el catálogo online de Avícola Premium en la fecha de revisión. Se incluye igualmente la **Holandesa enana (Dutch Bantam / Hollandse Kriel)** como raza pura documentada (y se avisa de la posible confusión con «Hollands Hoen»/Hamburguesa y otras razas neerlandesas).
+- **Productos «Silkie satin» y «Silkie freezer»:** son los nombres comerciales de Avícola Premium. Por su imagen, «Silkie freezer» parece una sedosa rizada (frizzle); «Silkie satin» muestra una sedosa blanca de plumaje sedoso, por lo que la ficha avisa de que el nombre comercial no siempre coincide con la definición genética de satin (`H/_`).
+- **Marans y Ameraucana** no están en el catálogo actual de Avícola Premium; se incluyen como razas base para entender cómo se obtiene un olive egger (marrón oscuro × huevo azul).
+- **Zombie** aparece en el catálogo del vendedor sin descripción: la ficha lo indica y no inventa datos.
+
+## Arquitectura de contenido (fácil de ampliar)
+
+El contenido está separado de la interfaz en módulos pequeños dentro de `content/`:
+
+| Archivo | Contenido |
+|---|---|
+| `content/capas.js` | Capas/colores de la sedosa: `alleles`, `loci`, `defaultAllele`, `groups`, `colors` |
+| `content/variantes.js` | Plumaje: `plumageLoci`, `plumage.types`, `plumage.cards`, `plumage.guide` |
+| `content/razas.js` | Registro: `registryRef`, `registryGroups`, `registry` (fichas), `eggTypes`, `eggGuide` |
+| `content/guia.js` | Guía, glosario (`guide`) y fuentes (`sources`) |
+| `content/fotos.json` | Manifiesto de fotos (origen, alt, autor, licencia, crédito) |
+| `data.js` | **Ensamblador** (no se edita para añadir contenido): une `content/*` en `SILKIE_DATA` |
+| `images.js` | **Generado** por `tools/fotos.mjs`; lo carga la web |
+| `tools/fotos.mjs` | Añadir/redimensionar fotos (400/640/1200 px) y regenerar `images.js` |
+| `tools/validate.mjs` | Validación de estructura, ids, cruces, fotos y licencias |
+| `CONTENT.md` | **Guía paso a paso** para añadir capas, variantes, razas, fuentes y fotos |
+
+**Añadir cosas nuevas:**
+
+- **Una capa (color) de sedosa:** añade un objeto a `data.colors` en `content/capas.js` (y su regla en `classify()` de `genetics.js` si es un fenotipo nuevo).
+- **Una variante de plumaje:** añade el tipo a `content/variantes.js`; la calculadora `plumageCross()` ya combina H y F para cualquier tipo.
+- **Otra gallina / raza / variante:** añade una ficha a `data.registry` en `content/razas.js` (esquema en `CONTENT.md`). Portada automática: foto (si existe para su `id`), ilustración SVG o gradiente.
+- **Una foto:** `node tools/fotos.mjs add --id <id> --file <archivo> --alt "…" --author "…" --license "…" --license-url "…" --page "…"` → redimensiona, actualiza `content/fotos.json`, regenera `images.js` y el crédito aparece solo en la ficha y en la sección de créditos.
+- **Validar:** `node tools/validate.mjs`.
+
+Detalles completos y ejemplos en [`CONTENT.md`](CONTENT.md).
 
 ## Modelo genético (y sus límites)
 
 | Locus | Herencia | Efecto |
 |---|---|---|
 | `C` | Autosómico; `C⁺` > `c` | `c/c` = blanco recesivo (epistático, tapa todo) |
-| `I` (PMEL17) | Autosómico; `I` > `i⁺` | `I/I` blanco dominante; `I/i⁺` paint (blanco con manchas negras, **hipótesis principal**); `i⁺/i⁺` normal |
-| `E` | Autosómico; `E` > `Eᴿ` > `eᵂʰ` > `e⁺` > `eᵇ` | En la web solo se modelan `E` (negro extendido), `eᵂʰ` (trigueño/wheaten) y `eᵇ` (perdiz/partridge) |
-| `Bl` | Autosómico; dominancia incompleta | `Bl/bl⁺` azul · `Bl/Bl` splash · `bl⁺/bl⁺` normal |
+| `I` (PMEL17) | Autosómico; `I` > `i⁺` | `I/I` blanco dominante; `I/i⁺` paint (hipótesis principal); `i⁺/i⁺` normal |
+| `E` | `E` > `Eᴿ` > `eᵂʰ` > `e⁺` > `eᵇ` | Solo se modelan `E`, `eᵂʰ` y `eᵇ` |
+| `Bl` | Autosómico; dominancia incompleta | `Bl/bl⁺` azul · `Bl/Bl` splash |
 | `Lav` | Autosómico recesivo | `lav/lav` gris perla / lavanda (APA: Self Blue) |
-| `Mo` | Autosómico recesivo | `mo/mo` moteado (EDNRB2; varias mutaciones conocidas) |
-| `B` | Z, dominante | cuco/barrado (CDKN2A); además quita la piel negra de la sedosa (cresta roja) |
+| `Mo` | Autosómico recesivo | `mo/mo` moteado (EDNRB2) |
+| `B` | Z, dominante | cuco/barrado (CDKN2A); quita la piel negra de la sedosa (cresta roja) |
 | `Choc` | Z, recesivo | chocolate (TYRP1): `ch/ch` machos, `ch/W` hembras |
-| `S` | Z, dominante | plata (SLC45A2): cambia dorado → plata (perdiz plateada) |
-| `H` (PDSS2) | Autosómico recesivo | **Plumaje:** `h/h` = plumaje sedoso (sedosa normal); `H/h` y `H/H` = pluma lisa (aspecto satin); `H/h` porta `h` |
-| `F` (KRT75) | Autosómico, dominancia incompleta | **Frizzle:** `F/f⁺` = rizada; `F/F` = doble rizada (rizado extremo, plumas frágiles); `f⁺/f⁺` = normal |
+| `S` | Z, dominante | plata (SLC45A2): dorado → plata (perdiz plateada) |
+| `H` (PDSS2) | Autosómico recesivo | **Plumaje:** `h/h` = sedoso; `H/h` y `H/H` = pluma lisa (satin); `H/h` porta `h` |
+| `F` (KRT75) | Autosómico, dominancia incompleta | **Frizzle:** `F/f⁺` rizada; `F/F` doble rizada; `f⁺/f⁺` normal |
+
+**Huevos de color:** el gen `O` (oocyan) es autosómico dominante (O/O y O/o = base azul; o/o no). El marrón es poligénico (protoporfirina) y se aproxima en la calculadora por la media de los progenitores; verde = azul + poco marrón; oliva = azul + marrón oscuro. La calculadora de huevos es **orientativa** en el tono (el gen O sí es mendeliano exacto).
 
 **Límites importantes**
 
-- Las proporciones son probabilidades mendelianas **por huevo**, suponiendo loci independientes. Con pocos pollitos la realidad puede alejarse mucho.
-- `B`, `Choc` y `S` están en el mismo cromosoma Z: aquí se calculan como independientes (buena aproximación salvo que combines varios rasgos Z a la vez).
-- **Paint / dálmata:** no hay estudios genéticos publicados. La hipótesis más aceptada hoy (van Dort, 2022; criadores de EE. UU.) lo explica como **blanco dominante heterocigoto `I/i⁺` sobre base negra**, con expresión muy variable; por eso la calculadora usa `I/i⁺` (paint × paint ≈ 50 % paint, 25 % blanco dominante, 25 % negro; negro × blanco dominante `I/I` → 100 % paint). Son porcentajes orientativos: en la práctica paint × paint da a menudo manchas pequeñas, algunos «black paints» y pocos «few-spot». El **few-spot** no se calcula (se trata como extremo fenotípico del paint).
-- **Buff, rojo y mille fleur** son colores poligénicos (locus `E` + `Co`, `Db`, `Mh`, `Pg`, `Ml`, rojo autosómico y selección): aparecen como fichas cualitativas, no se calculan con probabilidades. El buff tiene varias rutas (van Dort, 2025) y en sedosas es frecuente la base perdiz (`eᵇ/eᵇ`) o mixta `eᵇ/eᵂʰ`.
-- El patrón fino de la perdiz (ribetes, jaspeado) también depende de modificadores y selección; la web modela la base `eᵇ/eᵇ` + `S`.
-- **Plumaje (rizada y satin):** se hereda con genes autosómicos independientes del color (el frizzle `F`/KRT75 es de dominancia incompleta; el plumaje sedoso `h`/PDSS2 es recesivo). La calculadora de plumaje va aparte de la de colores; si combinas ambos rasgos, multiplica las probabilidades. No emparejes dos rizadas (`F/f⁺ × F/f⁺` da 25 % doble rizada `F/F`, con plumas frágiles y peor fertilidad). «Satin» es el término de criadores para una sedosa de pluma lisa (`H/_`): no es una raza ni un color, y no está reconocida por EE, APA, PCGB ni ABA (igual que la rizada). El F2 de plumaje se calcula como media de la población F1 emparejada al azar (frecuencias alélicas medias de los F1).
+- Las proporciones de color son probabilidades mendelianas **por huevo**, con loci independientes; con pocos pollitos la realidad puede alejarse mucho. `B`, `Choc` y `S` están en el mismo cromosoma Z y se calculan como independientes.
+- **Paint / dálmata:** sin estudios genéticos publicados; se usa la hipótesis principal `I/i⁺` sobre base negra, con porcentajes orientativos. El few-spot es cualitativo.
+- **Buff, rojo y mille fleur:** poligénicos; fichas cualitativas, no se calculan.
+- **Plumaje:** `H` y `F` son autosómicos e independientes del color y del sexo; la calculadora de plumaje va aparte de la de colores (si combinas ambos rasgos, multiplica probabilidades). No cruzar dos rizadas (`F/f⁺ × F/f⁺` → 25 % doble rizada `F/F`).
+- El **Registro** documenta razas/tipos, su obtención y cruces de huevos; no calcula colores de otras razas.
 
 ## Fotos y licencias
 
-- **13 fotos para 11 colores** (negro, blanco recesivo, blanco dominante, azul, splash, gris perla, cuco, paint, perdiz, buff y rojo), todas de **Wikimedia Commons** con licencias **CC BY 2.0 / CC BY-SA 3.0 / CC BY-SA 4.0**.
-- Cada foto muestra autor, licencia enlazada, ficha original y nota de redimensionado en la ficha del color y en **Genética 101 → Créditos de las fotos**.
-- Las versiones de `assets/img/` están redimensionadas (400 / 640 / 1200 px). Las obras derivadas de fotos CC BY-SA se mantienen bajo la misma licencia y así se indica.
-- **Sin foto libre verificada** (se muestra una muestra de color generada por CSS, etiquetada «Muestra de color»): chocolate liso (solo se halló chocolate cuco, que no se usa para no confundir), moteado, perdiz plateada, mauve, paint few-spot y mille fleur.
-- **Variantes de plumaje:** tampoco se hallaron fotos libres verificadas de sedosas rizadas ni satin; en su lugar hay **ilustraciones SVG esquemáticas** etiquetadas como tales (no son fotos).
-- Las fotos son ilustrativas: el tono exacto de un color varía con la línea, la edad, la muda y la luz.
+- **23 fotos en 18 ids**, todas de **Wikimedia Commons** con licencias **CC0, dominio público, CC BY 1.0/2.0 o CC BY-SA 3.0/4.0**:
+  - **13 fotos para 11 colores de sedosa** (negro, blanco recesivo ×2, blanco dominante, azul, splash, gris perla, cuco, paint, perdiz, buff ×2 y rojo).
+  - **10 fotos para 7 fichas del Registro**: Oliver egger ×2 (huevos oliva + gallina tipo Easter egger), Holandesa enana ×2, Araucana (huevos), Ameraucana, Ayam Cemani ×2, Castellana negra y Sussex campera. La ficha de Sedosa de Japón reutiliza la foto del blanco recesivo (`imgKey`).
+- Cada foto se muestra con su crédito y licencia enlazada en la ficha y en **Genética 101 → Créditos de las fotos**; las obras derivadas de CC BY-SA llevan nota y mantienen la licencia. Las versiones de `assets/img/` están redimensionadas a 400/640/1200 px con `tools/fotos.mjs` (calidad 74/72/70).
+- **Portadas sin foto** (muestra de color CSS o ilustración SVG etiquetada): colores sin foto libre verificada (chocolate liso, moteado, perdiz plateada, mauve, paint few-spot, mille fleur) y fichas del registro sin foto verificada (camperas blue/green max, doble yema, biblue, campera eco, Koloriel, Marans, Zombie); Silkie satin y Silkie freezer usan las ilustraciones SVG de plumaje. No se usan las imágenes con copyright de la tienda de Avícola Premium.
+- Las fotos son ilustrativas: el tono exacto varía con la línea, la edad, la muda, la alimentación y la luz.
 
 ## Estructura de archivos
 
@@ -79,44 +115,55 @@ No usa frameworks, ni CDN, ni fuentes externas: solo HTML, CSS y JavaScript clá
 silkie-colores/
 ├── index.html                  estructura, metadatos y pestañas
 ├── styles.css                  estilos (responsive, sin dependencias)
-├── data.js                     colores, genotipos canónicos, textos, guía, plumaje, glosario y fuentes
-├── images.js                   fotos usadas por color con créditos y licencias
+├── content/
+│   ├── capas.js                capas/colores de la sedosa (alleles, loci, colors…)
+│   ├── variantes.js            plumaje (rizada/satin): tipos, fichas y guía
+│   ├── razas.js                registro de gallinas, huevos de color y su guía
+│   ├── guia.js                 guía, glosario y fuentes
+│   └── fotos.json              manifiesto de fotos (autor, licencia, alt…)
+├── data.js                     ensamblador de content/* → SILKIE_DATA
+├── images.js                   GENERADO por tools/fotos.mjs
+├── genetics.js                 motor puro: color, plumageCross, eggCross, swatches
+├── app.js                      interfaz (rejilla, calculadoras, registro, URL/historial)
 ├── assets/img/*.jpg            fotos optimizadas (400 / 640 / 1200 px)
-├── assets/og-image.jpg         imagen para compartir en redes
-├── genetics.js                 motor puro (cruce de color, clasificación, swatches, plumageCross para plumaje)
-├── app.js                      interfaz: rejilla, calculadora, objetivos, guía, URL/historial
-├── Dockerfile                  imagen nginx:alpine para Railway
-├── nginx/default.conf.template configuración de nginx (puerto dinámico, gzip, cabeceras)
-├── .nojekyll                   evita el procesado Jekyll en GitHub Pages
+├── assets/og-image.jpg         imagen para compartir
+├── tools/
+│   ├── fotos.mjs               añadir/redimensionar fotos y regenerar images.js
+│   └── validate.mjs            validación de contenido, cruces, fotos y licencias
+├── CONTENT.md                  guía para añadir capas, variantes, razas y fotos
+├── Dockerfile                  imagen nginx:alpine (para Railway, opcional)
+├── nginx/default.conf.template configuración nginx
+├── .nojekyll                   evita Jekyll en GitHub Pages
 ├── .gitignore / .dockerignore  excluyen research/ y archivos de trabajo
 └── README.md
 ```
 
-Los informes internos de revisión (fact-check, UX y búsqueda de fotos) están en `research/` y **no** se publican (excluidos por `.gitignore` y `.dockerignore`).
-
-Para añadir o cambiar un color, edita `data.js` (`DATA.colors`). Los genotipos se guardan como parciales sobre la base negra; en los loci Z el par es el del gallo (`['B','B']`, `['ch','ch']`, `['S','S']`…) y para la gallina se usa el primer alelo + `W`. Para añadir fotos, edita `images.js` (o regenera desde un manifiesto como se hizo en la revisión).
+Los informes internos de revisión (fact-check, UX, fotos) están en `research/` y **no** se publican (excluidos por `.gitignore` y `.dockerignore`).
 
 ## Despliegue
 
-- **Railway:** proyecto `silkie-colores`, servicio `web`, construido desde este repositorio de GitHub con el `Dockerfile` (nginx:alpine). Dominio generado: `web-production-987caf8f.up.railway.app`. Si un push a `main` no relanza el despliegue, reconecta la fuente con `connect-service-source` o lanza un redeploy desde el panel de Railway.
-- **GitHub Pages:** sirve la rama `main` en la raíz; se reconstruye automáticamente con cada push.
-- Los recursos CSS/JS llevan `?v=20261217b` para romper la caché al actualizar.
+- **GitHub Pages (principal):** sirve la rama `main` en la raíz; se reconstruye automáticamente con cada push. URL: https://dbssman.github.io/silkie-colores/. `og:url` y `og:image` apuntan aquí.
+- **Railway (opcional):** proyecto `silkie-colores`, servicio `web`, construido con el `Dockerfile` (nginx:alpine). Verificado que pertenece a la cuenta/workspace **privado** del propietario (usuario `dbssman`, workspace `Dennis R. Bosmans's Projects`). Si un push a `main` no relanza el despliegue, hay que lanzar un redeploy (`latestCommit`) o reconectar la fuente; o simplemente dejar de usarlo: **GitHub Pages es suficiente** para este sitio.
+- Los recursos CSS/JS llevan `?v=20261218a` para romper la caché al actualizar.
 
 ## Verificación realizada (diciembre de 2026)
 
-- **Fact-check:** revisión de todos los textos de fichas, guía y fuentes contra estándares (SV, BDRG 2024, EE 2026, APA, ABA), artículos de S. van Dort (2012–2025), kippenjungle, Chicken Color Standards y literatura (PMEL17, EDNRB2, TYRP1, SLC45A2, CDKN2A). Correcciones aplicadas: paint unificado como `I/i⁺`, reconocimientos y alias oficiales españoles (gris perla, dorada oscura/aperdizado, gris plateada/plata aperdizado, leonada), rutas del buff, mille fleur, cuco × cuco `B/B`, serie E, moteado, fuentes y glosario.
-- **Motor genético:** los 169 cruces del catálogo modelado (13 × 13) suman 100 %; todos los colores modelados son alcanzables; ejemplos ligados al sexo (chocolate, cuco, perdiz/plata) verificados con cálculo ZW. Los 36 cruces de plumaje (6 × 6) suman 100 % en F1 y F2; casos comprobados: rizada × normal → 50/50; rizada × rizada → 25 % doble rizada; satin × sedosa → 100 % H/h portadores; satin H/h × H/h → 75 % lisa / 25 % sedosa.
-- **UX/accesibilidad:** revisión completa aplicada (foco, teclado, contraste, ARIA, deep links e historial, variantes de genotipo, deshacer F1, cruces personalizados plegados, objetivos táctiles, carril de objetivos en móvil).
-- **Fotos:** cada candidata se abrió y comprobó visualmente (raza sedosa y color); solo se usan licencias CC0/PD/CC BY/CC BY-SA.
+- **`node tools/validate.mjs`:**
+  - Capas de sedosa: 17 (13 modeladas + 4 manuales); **169 cruces** de color (13 × 13) suman 100 % y las variantes de genotipo suman su fenotipo; cada color modelado se clasifica con su propio id.
+  - Plumaje: 6 tipos; **36 cruces** (6 × 6) suman 100 % en F1 y F2.
+  - Huevos de color: 7 tipos; **49 cruces** (7 × 7) suman 100 % en base azul / no azul.
+  - Registro: 18 fichas, 5 grupos, 48 fuentes, 18 términos de glosario; todas las fotos referenciadas existen y usan licencias válidas.
+- **Navegador:** probado en escritorio y móvil (390 px sin desbordes): 6 pestañas, filtros del registro, fichas y galerías, deep links (`#registro/olive-egger`, `#registro/holandesa-enana`, `#plumaje/rizada/satin`), enlaces internos desde las fichas, calculadora de huevos y sin errores de consola.
+- **Fact-check:** revisión de textos de fichas, guía y fuentes contra estándares (SV, BDRG 2024, EE 2026, APA, ABA), artículos de S. van Dort (2012–2025), kippenjungle, Chicken Color Standards, literatura (PMEL17, EDNRB2, TYRP1, SLC45A2, CDKN2A, PDSS2, KRT75, oocyan/EAV-HP) y páginas de Avícola Premium.
 
 ## Fuentes principales
 
 - Wikipedia · [Solid white (chicken plumage)](https://en.wikipedia.org/wiki/Solid_white_(chicken_plumage)) · [Lavender (chicken plumage)](https://en.wikipedia.org/wiki/Lavender_(chicken_plumage)) · [List of chicken colours](https://en.wikipedia.org/wiki/List_of_chicken_colours).
-- Sigrid van Dort (chickencolours.com): [Pigment holes in Paint Silkies (2012)](https://www.chickencolours.com/wp-content/uploads/2019/12/Pigment-holes-Paint-Silkies.pdf) · [Paint Silkies: USA breeders (2014)](https://www.chickencolours.com/wp-content/uploads/2019/12/Translation-Dutch-paint-articleX.pdf) · [Sex-linked dilution & barred/cuckoo (2022)](https://www.chickencolours.com/wp-content/uploads/2022/09/Sex-linked-dilute-barred-cuckoo.pdf) · [Dominant white off-colour (2022)](https://www.chickencolours.com/wp-content/uploads/2022/11/Website-Dominant-white-champagne-off-colour.pdf) · [Explanation of mottled (2022)](https://www.chickencolours.com/wp-content/uploads/2022/10/Explanation-of-mottled.pdf) · [eb Asiatic partridge (2022)](https://www.chickencolours.com/wp-content/uploads/2022/09/eb-Asiatic-wildtype-partridge.pdf) · [On id+, B and Fm (2024)](https://www.chickencolours.com/wp-content/uploads/2024/05/B-id-Fm-freckles.pdf) · [Seven ways to make buff (2025)](https://www.chickencolours.com/wp-content/uploads/2025/02/7-x-buff-vDort-7-2-25.pdf) · [Chocoholics](https://www.chickencolours.com/wp-content/uploads/2019/12/Chocoholics-ENG.pdf) · [Sweet chickens are white (2014)](https://www.chickencolours.com/wp-content/uploads/2019/12/Sweet-chickens-are-white.pdf).
+- Sigrid van Dort (chickencolours.com): [Pigment holes in Paint Silkies](https://www.chickencolours.com/wp-content/uploads/2019/12/Pigment-holes-Paint-Silkies.pdf) · [Paint Silkies: USA breeders](https://www.chickencolours.com/wp-content/uploads/2019/12/Translation-Dutch-paint-articleX.pdf) · [Sex-linked dilution & barred/cuckoo](https://www.chickencolours.com/wp-content/uploads/2022/09/Sex-linked-dilute-barred-cuckoo.pdf) · [Dominant white off-colour](https://www.chickencolours.com/wp-content/uploads/2022/11/Website-Dominant-white-champagne-off-colour.pdf) · [Explanation of mottled](https://www.chickencolours.com/wp-content/uploads/2022/10/Explanation-of-mottled.pdf) · [eb Asiatic partridge](https://www.chickencolours.com/wp-content/uploads/2022/09/eb-Asiatic-wildtype-partridge.pdf) · [On id+, B and Fm](https://www.chickencolours.com/wp-content/uploads/2024/05/B-id-Fm-freckles.pdf) · [Seven ways to make buff](https://www.chickencolours.com/wp-content/uploads/2025/02/7-x-buff-vDort-7-2-25.pdf) · [Chocoholics](https://www.chickencolours.com/wp-content/uploads/2019/12/Chocoholics-ENG.pdf) · [Sweet chickens are white](https://www.chickencolours.com/wp-content/uploads/2019/12/Sweet-chickens-are-white.pdf) · [On silkied](https://www.chickencolours.com/wp-content/uploads/2022/10/SILKIED-the-molecular-story-1.pdf) · [Frizzle and ingrown beard hairs](https://www.chickencolours.com/wp-content/uploads/2022/11/Frizzle-and-ingrown-beard-hairs-2.pdf).
 - Kippenjungle (Henk Meijers) · [Genetics of chicken colours](https://kippenjungle.nl/basisEN.htm) · [Chicken Calculator](https://kippenjungle.nl/kruising.html).
 - Chicken Color Standards · [Chicken Colour Genetics](https://chickencolorstandards.com/chicken-colour-genetics.html) · [Sex-Linked Colour Genes](https://chickencolorstandards.com/sex-linked-traits.html).
 - Estándares: [SV Seidenhühner](https://www.sv-silkiespolands.de/betreute-rassen/seidenh%C3%BChner/) · [EE-Verzeichnis 2026 (grandes)](https://entente-ee.eu/wp-content/uploads/EE-Verzeichnis-RF-Grosshuhner-2026.xlsx) · [EE-Verzeichnis 2026 (enanos)](https://entente-ee.eu/wp-content/uploads/EE-Verzeichnis-RF-Zwerghuhner-2026-1.xlsx) · [BDRG 2024](https://bdrg.de/media/docs/Satzung_11_KA_Rassen-_und_Farbenschlaege-Verzeichnis_2024.pdf) · [APA Accepted](https://www.amerpoultryassn.com/accepted_breeds_varieties.php) · [ABA Active List 2021](https://www.bantamclub.com/s/Active-Breed-Variety-list-March-2021.pdf).
-- Artículos: Li et al. (2019) [TYRP1 y chocolate](https://doi.org/10.1111/pcmr.12753) · Li et al. (2026) [EDNRB2 y moteado](https://doi.org/10.1002/age.70168) · Feng et al. (2014) [PDSS2 y plumaje sedoso](https://doi.org/10.1371/journal.pgen.1004576) · Ng et al. (2012) [KRT75 y frizzle](https://doi.org/10.1371/journal.pgen.1002748).
-- Plumaje: S. van Dort · [On silkied, the simple molecular story](https://www.chickencolours.com/wp-content/uploads/2022/10/SILKIED-the-molecular-story-1.pdf) · [Frizzle and ingrown beard hairs](https://www.chickencolours.com/wp-content/uploads/2022/11/Frizzle-and-ingrown-beard-hairs-2.pdf) · Wikipedia · [Frizzle (chicken plumage)](https://en.wikipedia.org/wiki/Frizzle_(chicken_plumage)) · [Frizzle (chicken breed)](https://en.wikipedia.org/wiki/Frizzle_(chicken_breed)).
+- Artículos: Li et al. (2019) [TYRP1 y chocolate](https://doi.org/10.1111/pcmr.12753) · Li et al. (2026) [EDNRB2 y moteado](https://doi.org/10.1002/age.70168) · Feng et al. (2014) [PDSS2 y plumaje sedoso](https://doi.org/10.1371/journal.pgen.1004576) · Ng et al. (2012) [KRT75 y frizzle](https://doi.org/10.1371/journal.pgen.1002748) · Punnett (1933) [The blue egg](https://doi.org/10.1007/BF02981757) · Wragg et al. (2013) [EAV-HP y el huevo azul](https://doi.org/10.1371/journal.pone.0071393) · Somes y Pabilonia (1981) [penachos auriculares letales en Araucana](https://doi.org/10.1093/oxfordjournals.jhered.a109439).
+- Registro: Wikipedia · [Easter egger / Olive egger](https://en.wikipedia.org/wiki/Easter_egger) · [Araucana](https://en.wikipedia.org/wiki/Araucana) · [Marans](https://en.wikipedia.org/wiki/Marans) · [Ameraucana](https://en.wikipedia.org/wiki/Ameraucana) · [Dutch Bantam](https://en.wikipedia.org/wiki/Dutch_Bantam) · [Ayam Cemani](https://en.wikipedia.org/wiki/Ayam_Cemani) · [Castellana Negra](https://en.wikipedia.org/wiki/Castellana_Negra) · [Sussex chicken](https://en.wikipedia.org/wiki/Sussex_chicken) · [Avícola Premium (catálogo de referencia)](https://avicolapremium.es/).
 
 > Herramienta educativa. No sustituye a un libro de genética ni a la observación de tus propias líneas: anota los cruces y los resultados reales.

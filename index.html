@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Colores de sedosas · Guía rápida de cría</title>
-  <meta name="description" content="Guía interactiva de genética de la gallina sedosa (Silkie): colores, cruces, qué cruzar para conseguir cada color y variantes de plumaje (rizada y satin).">
+  <title>Registro de gallinas · Colores, capas y variantes</title>
+  <meta name="description" content="Registro interactivo de gallinas: colores y cruces de la sedosa (Silkie), variantes de plumaje (rizada y satin), otras razas y tipos (olive egger, holandesa enana, araucana, marans…) con su obtención y una calculadora de huevos de color.">
   <meta name="theme-color" content="#2a1422">
-  <meta property="og:title" content="Colores de sedosas · Guía rápida de cría">
-  <meta property="og:description" content="Elige una capa, mira su genotipo y descubre qué cruzar para conseguirla. Calculadora de cruces, fichas de todas las variedades y variantes de plumaje (rizada y satin).">
+  <meta property="og:title" content="Registro de gallinas · Colores, capas y variantes">
+  <meta property="og:description" content="Colores y cruces de la sedosa, plumajes rizado y satin, y un registro de otras gallinas (olive egger, holandesa enana, araucana, marans…) con su obtención y calculadora de huevos de color.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
+  <meta property="og:url" content="https://dbssman.github.io/silkie-colores/">
   <meta property="og:image" content="https://dbssman.github.io/silkie-colores/assets/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://dbssman.github.io/silkie-colores/assets/og-image.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233b1a30'/%3E%3Cpath d='M16 48c0-18 11-33 33-35-1 23-14 35-31 35' fill='none' stroke='%23f6cf9a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 48c8-10 15-17 25-22' fill='none' stroke='%23f6cf9a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261217b">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
 </head>
 <body>
   <header class="hero">
@@ -30,16 +31,17 @@
           </svg>
         </div>
         <div>
-          <p class="eyebrow">Guía rápida de cría · Gallina sedosa (Silkie)</p>
-          <h1>Colores de <em>sedosas</em></h1>
+          <p class="eyebrow">Guía rápida de cría · Sedosas y otras gallinas</p>
+          <h1>Registro de <em>gallinas</em></h1>
         </div>
       </div>
-      <p class="lede">Elige una capa, mira su genotipo y descubre qué cruzar para conseguirla. Genética explicada para criadores, con las probabilidades de cada cruce y avisos donde la ciencia aún no ha dicho la última palabra.</p>
+      <p class="lede">Explora los colores y plumajes de la sedosa, calcula cruces y consulta un registro de otras gallinas y cómo obtenerlas: olive eggers, holandesas, araucanas y más. Genética explicada para criadores, con avisos donde la ciencia aún no ha dicho la última palabra.</p>
       <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones">
         <button class="tab is-active" id="tab-colores" role="tab" aria-selected="true" aria-controls="panel-colores" tabindex="0" data-tab="colores">Colores</button>
         <button class="tab" id="tab-cruzar" role="tab" aria-selected="false" aria-controls="panel-cruzar" tabindex="-1" data-tab="cruzar">Cruzar</button>
         <button class="tab" id="tab-conseguir" role="tab" aria-selected="false" aria-controls="panel-conseguir" tabindex="-1" data-tab="conseguir">Conseguir un color</button>
         <button class="tab" id="tab-plumaje" role="tab" aria-selected="false" aria-controls="panel-plumaje" tabindex="-1" data-tab="plumaje">Plumaje</button>
+        <button class="tab" id="tab-registro" role="tab" aria-selected="false" aria-controls="panel-registro" tabindex="-1" data-tab="registro">Registro</button>
         <button class="tab" id="tab-guia" role="tab" aria-selected="false" aria-controls="panel-guia" tabindex="-1" data-tab="guia">Genética 101</button>
       </nav>
     </div>
@@ -133,12 +135,50 @@
       </div>
     </section>
 
+    <!-- ===================================================== REGISTRO -->
+    <section id="panel-registro" class="panel" role="tabpanel" aria-labelledby="tab-registro" hidden>
+      <div class="section-head">
+        <div>
+          <h2 tabindex="-1">Registro de gallinas</h2>
+          <p class="sub">Otras razas, capas y variantes, con su <strong>obtención</strong>: de dónde salen, cómo se crían o consiguen y dónde encontrarlas. Referencia de catálogo: <a href="https://avicolapremium.es/" target="_blank" rel="noopener noreferrer">Avícola Premium<span class="sr-only"> (se abre en una pestaña nueva)</span></a>.</p>
+        </div>
+      </div>
+      <div class="chips" id="registry-filters" role="group" aria-label="Filtrar fichas por tipo"></div>
+      <div class="color-grid" id="registry-grid"></div>
+      <div class="callout soft">
+        <strong>Sobre las referencias:</strong> el catálogo de aves de Avícola Premium se revisó el 17/12/2026 (15 aves: gallinas de raza, camperas y pollos camperos). Precios y disponibilidad pueden cambiar; su web indica un pedido mínimo de 10 unidades variadas de la categoría Aves. Esta web no está afiliada. «Holandesa» no figuraba en su catálogo online en esa fecha.
+      </div>
+
+      <div class="plumage-calc" id="egg-calc">
+        <div class="plumage-calc-head">
+          <h3>Calculadora de huevos de color</h3>
+          <p class="sub">Cruza dos líneas según su color de huevo y mira la probabilidad de <strong>base azul</strong> (gen <code>O</code>, dominante autosómico) y el <strong>tono esperado</strong> (azul, verde u oliva). El tono marrón es poligénico y se aproxima: úsalo como orientación.</p>
+        </div>
+        <div class="parents plumage-parents egg-parents" id="egg-parents">
+          <article class="parent-card">
+            <div class="parent-head"><span class="sex-badge">Progenitor A</span><span class="swatch md" id="egg-sw-A" aria-hidden="true"></span></div>
+            <label class="field-label" for="egg-A">Color / línea</label>
+            <select class="select" id="egg-A"></select>
+            <p class="parent-geno" id="egg-sum-A"></p>
+          </article>
+          <article class="parent-card">
+            <div class="parent-head"><span class="sex-badge">Progenitor B</span><span class="swatch md" id="egg-sw-B" aria-hidden="true"></span></div>
+            <label class="field-label" for="egg-B">Color / línea</label>
+            <select class="select" id="egg-B"></select>
+            <p class="parent-geno" id="egg-sum-B"></p>
+          </article>
+        </div>
+        <div id="egg-result" class="result-card"></div>
+        <p class="sr-only" id="egg-live" aria-live="polite"></p>
+      </div>
+    </section>
+
     <!-- ===================================================== GUÍA -->
     <section id="panel-guia" class="panel" role="tabpanel" aria-labelledby="tab-guia" hidden>
       <div class="section-head">
         <div>
           <h2 tabindex="-1">Genética 101</h2>
-          <p class="sub">Lo esencial para entender los cruces: cómo se leen las fórmulas, blanco dominante frente a recesivo, el caso del paint, genes ligados al sexo, plumaje (rizada y satin) y las fuentes.</p>
+          <p class="sub">Lo esencial para entender los cruces: cómo se leen las fórmulas, blanco dominante frente a recesivo, el caso del paint, genes ligados al sexo, plumaje (rizada y satin), huevos de color y las fuentes.</p>
         </div>
       </div>
       <div id="guide-content"></div>
@@ -147,8 +187,8 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p><strong>Herramienta educativa.</strong> Los porcentajes son probabilidades mendelianas por huevo, calculadas gen a gen de forma independiente. Con pocos pollitos la realidad puede alejarse mucho. Los colores complejos (buff, rojo, mille fleur) son orientativos.</p>
-      <p class="footer-small">Hecho con cariño para criadores de sedosas · Revisado en diciembre de 2026 · <a href="#guia" id="footer-credits">Fuentes y créditos de las fotos</a></p>
+      <p><strong>Herramienta educativa.</strong> Los porcentajes son probabilidades mendelianas por huevo, calculadas gen a gen de forma independiente. Con pocos pollitos la realidad puede alejarse mucho. Los colores complejos (buff, rojo, mille fleur), el plumaje y los tonos de huevo son orientativos.</p>
+      <p class="footer-small">Hecho con cariño para criadores de gallinas · Revisado en diciembre de 2026 · <a href="#guia" id="footer-credits">Fuentes y créditos de las fotos</a></p>
     </div>
   </footer>
 
@@ -159,9 +199,20 @@
     </div>
   </dialog>
 
-  <script src="data.js?v=20261217b"></script>
-  <script src="images.js?v=20261217b"></script>
-  <script src="genetics.js?v=20261217b"></script>
-  <script src="app.js?v=20261217b"></script>
+  <dialog id="registry-dialog" class="dialog" aria-labelledby="registry-title">
+    <div class="dialog-inner">
+      <button class="dialog-close" type="button" id="registry-dialog-close" aria-label="Cerrar ficha">×</button>
+      <div id="registry-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <script src="content/capas.js?v=20261218a"></script>
+  <script src="content/variantes.js?v=20261218a"></script>
+  <script src="content/razas.js?v=20261218a"></script>
+  <script src="content/guia.js?v=20261218a"></script>
+  <script src="data.js?v=20261218a"></script>
+  <script src="images.js?v=20261218a"></script>
+  <script src="genetics.js?v=20261218a"></script>
+  <script src="app.js?v=20261218a"></script>
 </body>
 </html>

@@ -12,14 +12,17 @@
   const modeled = D.colors.filter((c) => c.model === 'modeled');
   const locusByKey = {};
   D.loci.forEach((l) => { locusByKey[l.key] = l; });
+  const registryById = {};
+  (D.registry || []).forEach((e) => { registryById[e.id] = e; });
 
-  const TABS = ['colores', 'cruzar', 'conseguir', 'plumaje', 'guia'];
+  const TABS = ['colores', 'cruzar', 'conseguir', 'plumaje', 'registro', 'guia'];
   const DOC_TITLES = {
-    colores: 'Colores de sedosas · Guía rápida de cría',
-    cruzar: 'Cruzar dos colores · Colores de sedosas',
-    conseguir: '¿Qué cruzo para conseguir…? · Colores de sedosas',
-    plumaje: 'Variantes de plumaje: rizada y satin · Colores de sedosas',
-    guia: 'Genética 101 · Colores de sedosas',
+    colores: 'Colores de la sedosa · Registro de gallinas',
+    cruzar: 'Cruzar colores de sedosa · Registro de gallinas',
+    conseguir: '¿Qué cruzo para conseguir…? · Registro de gallinas',
+    plumaje: 'Variantes de plumaje: rizada y satin · Registro de gallinas',
+    registro: 'Registro de gallinas: razas, capas y variantes',
+    guia: 'Genética 101 · Registro de gallinas',
   };
 
   const MANUAL_SW = {
@@ -55,6 +58,10 @@
     plumageA: 'rizada',
     plumageB: 'sedosa',
     plumageF2: false,
+    registryFilter: 'todos',
+    registryOpenId: null,
+    eggA: 'marron-oscuro',
+    eggB: 'azul-het',
   };
 
   /* ------------------------------------------------------------------ *
@@ -103,10 +110,24 @@
     return G.classify(G.genotypeFor(color, sex || 'M'));
   }
   const IMAGES = window.SILKIE_IMAGES || {};
+  /* Acepta entradas mínimas { src, alt, author, license, licenseUrl, pageUrl, source }:
+     si src termina en -1200.jpg se derivan thumb (-400.jpg) y srcset (400/640/1200). */
+  function normalizeImage(im) {
+    if (!im || !im.src) return null;
+    if (im.srcset || im.thumb) return im;
+    const m = /^(.*)-1200\.jpg$/.exec(im.src);
+    if (m) {
+      return Object.assign({}, im, {
+        thumb: m[1] + '-400.jpg',
+        srcset: m[1] + '-400.jpg 400w, ' + m[1] + '-640.jpg 640w, ' + im.src + ' 1200w',
+      });
+    }
+    return im;
+  }
   function imagesFor(id) {
     const v = IMAGES[id];
     if (!v) return [];
-    return Array.isArray(v) ? v : [v];
+    return (Array.isArray(v) ? v : [v]).map(normalizeImage).filter(Boolean);
   }
   function imageFor(id) { return imagesFor(id)[0] || null; }
   function imgTag(im, opts) {
@@ -181,6 +202,7 @@
    *  URL, historial y pestañas
    * ------------------------------------------------------------------ */
   function hashForState() {
+    if (state.tab === 'registro') return '#registro' + (state.registryOpenId ? '/' + state.registryOpenId : '');
     if (state.tab === 'plumaje') return '#plumaje/' + state.plumageA + '/' + state.plumageB;
     if (state.tab === 'conseguir') return '#conseguir/' + state.target;
     if (state.tab === 'cruzar') {
@@ -215,6 +237,7 @@
       if (parts[1] && pids.includes(parts[1])) res.pA = parts[1];
       if (parts[2] && pids.includes(parts[2])) res.pB = parts[2];
     }
+    if (tab === 'registro' && parts[1] && registryById[parts[1]]) res.rid = parts[1];
     return res;
   }
   function setTab(tab, opts) {
@@ -272,6 +295,13 @@
       state.plumageF2 = false;
       syncPlumageParents();
       renderPlumageResults();
+    }
+    const wantRid = p.tab === 'registro' && p.rid ? p.rid : null;
+    if (wantRid && state.registryOpenId !== wantRid) {
+      openRegistryEntry(wantRid, { keepUrl: true });
+    } else if (!wantRid && state.registryOpenId) {
+      state.registryOpenId = null;
+      if (regDialog && regDialog.open) regDialog.close();
     }
     setTab(p.tab, { keepUrl: true, keepScroll: true });
   }
@@ -354,6 +384,8 @@
 
   const dialog = $('#color-dialog');
   const dialogBody = $('#dialog-body');
+  const regDialog = $('#registry-dialog');
+  const regDialogBody = $('#registry-dialog-body');
   function photoCaption(im) {
     return creditHTML(im) + (im.note ? ' · <span class="photo-note">' + esc(im.note) + '</span>' : '');
   }
@@ -1054,19 +1086,215 @@
   }
 
   /* ------------------------------------------------------------------ *
+   *  REGISTRO — razas, capas/variantes y obtención; calculadora de huevos
+   * ------------------------------------------------------------------ */
+  const REG_FACTS = { origen: 'Origen', uso: 'Uso', huevo: 'Huevo', peso: 'Peso' };
+  const REG_COVERS = {
+    'huevo-azul': { bg: 'linear-gradient(135deg, #eef6f7, #d3e8eb)', egg: 'radial-gradient(circle at 35% 30%, #eefafb 0%, #b9dfe5 55%, #7fb7c0 100%)', label: 'Huevo azul' },
+    'huevo-verde': { bg: 'linear-gradient(135deg, #f3f7e9, #dfe9c8)', egg: 'radial-gradient(circle at 35% 30%, #eef5dc 0%, #c3d79b 55%, #94ad65 100%)', label: 'Huevo verde' },
+    'huevo-oliva': { bg: 'linear-gradient(135deg, #f4f3e4, #dfe0c2)', egg: 'radial-gradient(circle at 35% 30%, #f0efd8 0%, #c4c793 55%, #989c62 100%)', label: 'Huevo oliva' },
+    'huevo-marron': { bg: 'linear-gradient(135deg, #f8efe5, #ecd9c4)', egg: 'radial-gradient(circle at 35% 30%, #b67647 0%, #8c522c 55%, #5c3118 100%)', label: 'Marans' },
+    'huevo-crema': { bg: 'linear-gradient(135deg, #faf5ec, #efe2cd)', egg: 'radial-gradient(circle at 35% 30%, #fffaf2 0%, #ecd9bd 55%, #d2b78f 100%)', label: 'Campera eco' },
+    'huevo-doble': { bg: 'linear-gradient(135deg, #faf5ec, #f0e0c8)', egg: 'radial-gradient(circle at 44% 58%, #f2b93b 0 11%, transparent 12%), radial-gradient(circle at 60% 55%, #f2b93b 0 10%, transparent 11%), radial-gradient(circle at 35% 30%, #fbf2e2 0%, #ead9bf 60%, #d6bd98 100%)', label: 'Doble yema' },
+    'pluma-azul': { bg: 'linear-gradient(135deg, #eff2f7, #d8dfea)', egg: 'linear-gradient(135deg, #d5deeb 0%, #93a5c0 55%, #63723f 140%)', label: 'Biblue' },
+    'carne': { bg: 'linear-gradient(135deg, #faf1e7, #ecd9c4)', egg: 'radial-gradient(circle at 35% 30%, #fdf3e6 0%, #e7c6a1 55%, #c79b72 100%)', label: 'Koloriel' },
+    'moteado-blanco': { bg: 'linear-gradient(135deg, #f7f5f0, #e9e2d9)', egg: 'radial-gradient(circle at 30% 36%, #1c1a1f 0 7%, transparent 7.8%), radial-gradient(circle at 66% 30%, #1c1a1f 0 5%, transparent 5.8%), radial-gradient(circle at 62% 64%, #1c1a1f 0 8%, transparent 8.8%), radial-gradient(circle at 36% 70%, #1c1a1f 0 6%, transparent 6.8%), radial-gradient(circle at 35% 30%, #fffdf8 0%, #f2ecdf 60%, #e0d6c6 100%)', label: 'Zombie' },
+  };
+  function registryPhotos(e) { return imagesFor(e.imgKey || e.id); }
+  function registryCoverHTML(e) {
+    const photos = registryPhotos(e);
+    if (photos.length) return imgTag(photos[0], { sizes: '(max-width: 560px) 92vw, (max-width: 1180px) 45vw, 270px' });
+    if (e.svg) return plumageSVG(e.svg);
+    const c = REG_COVERS[e.cover] || REG_COVERS['huevo-crema'];
+    return '<div class="reg-cover" style="background:' + c.bg + '"><span class="reg-egg" style="background:' + c.egg + '" aria-hidden="true"></span><span class="reg-cover-label">' + esc(e.coverLabel || c.label) + '</span></div>';
+  }
+  function registryCardHTML(e) {
+    const facts = e.facts || {};
+    return '<article class="color-card reg-card">' +
+      '<div class="card-media"><div class="reg-card-photo" data-registry-open="' + e.id + '">' + registryCoverHTML(e) + '</div></div>' +
+      '<div class="card-body">' +
+        '<div class="badges">' + badgesHTML(e) + '</div>' +
+        '<h3 class="card-title"><button type="button" class="title-btn" data-registry-open="' + e.id + '">' + esc(e.name) + '</button></h3>' +
+        '<p class="color-alias reg-aliases">' + esc(e.aliases) + '</p>' +
+        '<p class="tagline">' + esc(e.tagline) + '</p>' +
+        '<div class="reg-chips">' +
+          (facts.huevo ? '<span class="reg-chip"><b>Huevo</b> ' + esc(facts.huevo) + '</span>' : '') +
+          (facts.uso ? '<span class="reg-chip"><b>Uso</b> ' + esc(facts.uso) + '</span>' : '') +
+        '</div>' +
+        '<div class="card-actions">' +
+          '<button class="link-btn solid" type="button" data-registry-open="' + e.id + '">Ver ficha y obtención →</button>' +
+          (e.avicola ? '<a class="link-btn" href="' + esc(e.avicola.url) + '" target="_blank" rel="noopener noreferrer">Avícola Premium ↗<span class="sr-only"> (se abre en una pestaña nueva)</span></a>' : '') +
+        '</div>' +
+      '</div></article>';
+  }
+  function renderRegistryFilters() {
+    const host = $('#registry-filters');
+    if (!host) return;
+    if (host.children.length) {
+      $$('[data-reg-filter]', host).forEach((b) => {
+        const on = b.dataset.regFilter === state.registryFilter;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      return;
+    }
+    host.innerHTML = (D.registryGroups || []).map((g) =>
+      '<button type="button" class="chip' + (state.registryFilter === g.id ? ' is-active' : '') + '" data-reg-filter="' + g.id + '" aria-pressed="' + (state.registryFilter === g.id) + '">' + esc(g.label) + '</button>'
+    ).join('');
+  }
+  function renderRegistryGrid() {
+    const host = $('#registry-grid');
+    if (!host) return;
+    const list = (D.registry || []).filter((e) => state.registryFilter === 'todos' || e.group === state.registryFilter);
+    if (!list.length) {
+      host.innerHTML = '<div class="callout soft empty-state"><p>No hay fichas en esta categoría.</p><button type="button" class="btn ghost small" data-reg-clear>Ver todas</button></div>';
+      return;
+    }
+    host.innerHTML = list.map(registryCardHTML).join('');
+  }
+  function registryMediaHTML(e) {
+    const photos = registryPhotos(e);
+    if (photos.length) {
+      const main = photos[0];
+      let html = '<figure class="dialog-photo"><div class="dialog-photo-main" id="reg-photo-main">' + imgTag(main, { sizes: '(max-width: 700px) 92vw, 640px', eager: true }) + '</div>' +
+        '<figcaption id="reg-photo-credit" aria-live="polite">' + photoCaption(main) + '</figcaption>';
+      if (photos.length > 1) {
+        html += '<div class="dialog-thumbs" role="group" aria-label="Más fotos">' + photos.map((p, i) =>
+          '<button type="button" class="dialog-thumb' + (i === 0 ? ' is-active' : '') + '" data-reg-photo="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="Ver foto ' + (i + 1) + ' de ' + photos.length + '" title="' + esc(p.alt || p.credit || '') + '"><img src="' + esc(p.thumb || p.src) + '" alt="" loading="lazy" decoding="async"></button>'
+        ).join('') + '</div>';
+      }
+      html += '</figure>';
+      return html;
+    }
+    return '<div class="reg-dialog-cover">' + registryCoverHTML(e) + '</div>';
+  }
+  function registryDialogHTML(e) {
+    const facts = e.facts || {};
+    let html = '<div class="dialog-top reg-dialog-top"><div><p class="alias">' + esc(e.aliases) + '</p><h3 id="registry-title">' + esc(e.name) + '</h3>' +
+      '<div class="badges">' + badgesHTML(e) + '</div></div></div>' +
+      registryMediaHTML(e) +
+      '<p class="dialog-desc">' + esc(e.description) + '</p>' +
+      '<dl class="reg-facts">' + Object.keys(REG_FACTS).filter((k) => facts[k]).map((k) =>
+        '<div><dt>' + REG_FACTS[k] + '</dt><dd>' + esc(facts[k]) + '</dd></div>'
+      ).join('') + '</dl>' +
+      '<h4>Cómo obtenerla / criarla</h4><ul class="howto">' + (e.howTo || []).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+    if (e.variants && e.variants.length) {
+      html += '<div class="callout soft"><strong>Variedades y variantes:</strong> ' + e.variants.map(esc).join(' · ') + '</div>';
+    }
+    if (e.gotcha) html += '<div class="callout warn"><strong>Ojo con…</strong> ' + esc(e.gotcha) + '</div>';
+    if (e.avicola) {
+      html += '<div class="reg-shop"><div><strong>Disponible en Avícola Premium</strong>' +
+        '<span>' + esc(e.avicola.label) + ' · ' + esc(e.avicola.price) + ' · ' + esc(e.avicola.detail) + '</span>' +
+        '<small>' + esc((D.registryRef || {}).note || '') + '</small></div>' +
+        '<a class="btn primary small" href="' + esc(e.avicola.url) + '" target="_blank" rel="noopener noreferrer">Ver en Avícola Premium ↗<span class="sr-only"> (se abre en una pestaña nueva)</span></a></div>';
+    }
+    if (e.links && e.links.length) {
+      html += '<div class="dialog-actions">' + e.links.map((l) =>
+        l.tab === 'registro-egg'
+          ? '<button type="button" class="btn ghost small" data-scroll-egg>Ir a la calculadora de huevos ↓</button>'
+          : '<button type="button" class="btn ghost small" data-goto-tab="' + esc(l.tab) + '">' + esc(l.label) + '</button>'
+      ).join('') + '</div>';
+    }
+    html += '<div class="dialog-actions"><button type="button" class="btn ghost small" data-reg-close>Cerrar</button></div>';
+    return html;
+  }
+  function openRegistryEntry(id, opts) {
+    const e = registryById[id];
+    if (!e || !regDialog) return;
+    opts = opts || {};
+    state.registryOpenId = id;
+    regDialogBody.innerHTML = registryDialogHTML(e);
+    if (!regDialog.open) regDialog.showModal();
+    const inner = $('.dialog-inner', regDialog);
+    if (inner) inner.scrollTop = 0;
+    if (!opts.keepUrl) syncUrl('push');
+  }
+
+  /* --- Calculadora de huevos de color --- */
+  function eggType(id) { return (D.eggTypes || []).find((t) => t.id === id) || D.eggTypes[0]; }
+  function brownLabel(b) { return b <= 0 ? 'ninguno' : b < 1 ? 'bajo' : b < 2 ? 'medio' : b < 2.8 ? 'alto' : 'muy alto'; }
+  function eggGradient(hasBlue, brown) {
+    if (hasBlue) {
+      if (brown < 0.35) return 'radial-gradient(circle at 35% 30%, #e9f5f6 0%, #b7dce2 55%, #7fb6bf 100%)';
+      if (brown < 1.15) return 'radial-gradient(circle at 35% 30%, #edf4e2 0%, #c3d6a4 55%, #97b179 100%)';
+      if (brown < 2.0) return 'radial-gradient(circle at 35% 30%, #eef2dd 0%, #c8d2a0 55%, #9ca86c 100%)';
+      if (brown < 2.65) return 'radial-gradient(circle at 35% 30%, #efeed6 0%, #c5c691 55%, #999b62 100%)';
+      return 'radial-gradient(circle at 35% 30%, #e9e5c4 0%, #b4b17a 55%, #83814f 100%)';
+    }
+    if (brown < 0.35) return 'radial-gradient(circle at 35% 30%, #fffdf8 0%, #f3ede2 55%, #e1d7c7 100%)';
+    if (brown < 1.15) return 'radial-gradient(circle at 35% 30%, #f7e6cf 0%, #e5c6a0 55%, #cfa77d 100%)';
+    if (brown < 2.0) return 'radial-gradient(circle at 35% 30%, #efd0ad 0%, #d6a678 55%, #b88354 100%)';
+    if (brown < 2.65) return 'radial-gradient(circle at 35% 30%, #c98f5f 0%, #a4683f 55%, #7d4a29 100%)';
+    return 'radial-gradient(circle at 35% 30%, #9a5f3b 0%, #6e3f24 55%, #4a2815 100%)';
+  }
+  function updateEggSummary() {
+    ['A', 'B'].forEach((p) => {
+      const t = eggType(state['egg' + p]);
+      const hasBlue = t.O.includes('O');
+      const sw = $('#egg-sw-' + p);
+      if (sw) sw.style.background = eggGradient(hasBlue, t.brown);
+      const el = $('#egg-sum-' + p);
+      if (el) el.innerHTML = '<span class="geno">O: ' + esc(t.O.join('/')) + '</span><span class="carrier-line">Marrón de referencia: ' + esc(brownLabel(t.brown)) + '</span>';
+    });
+  }
+  function renderEggResults() {
+    const host = $('#egg-result');
+    if (!host || !G.eggCross) return;
+    const ta = eggType(state.eggA), tb = eggType(state.eggB);
+    const res = G.eggCross(ta, tb);
+    const fmtBand = (arr) => {
+      const [a, m, b] = arr;
+      return a === b ? esc(a) : esc(a) + ' → ' + esc(b) + ' <small>(media: ' + esc(m) + ')</small>';
+    };
+    let html = '<div class="result-head"><h3 class="result-title">' + esc(ta.name) + ' <span class="x">×</span> ' + esc(tb.name) + '</h3>' +
+      '<p class="result-sub">Base azul (gen O): herencia mendeliana exacta · tono marrón: aproximación poligénica</p></div><div class="result-list">';
+    if (res.blueP > 0) {
+      html += '<div class="result-row">' + swatchHTML(eggGradient(true, res.avgBrown), 'md') +
+        '<div class="result-main"><div class="result-top"><strong>Con base azul (O/_)</strong><span class="pct">' + fmtPct(res.blueP) + '</span></div>' +
+        '<div class="bar"><span style="width:' + (res.blueP * 100).toFixed(2) + '%"></span></div>' +
+        '<div class="result-meta"><span class="sex-note">Tono esperado: ' + fmtBand(res.blue) + '</span></div></div></div>';
+    }
+    if (res.nonBlueP > 0) {
+      html += '<div class="result-row">' + swatchHTML(eggGradient(false, res.avgBrown), 'md') +
+        '<div class="result-main"><div class="result-top"><strong>Sin base azul (o/o)</strong><span class="pct">' + fmtPct(res.nonBlueP) + '</span></div>' +
+        '<div class="bar"><span style="width:' + (res.nonBlueP * 100).toFixed(2) + '%"></span></div>' +
+        '<div class="result-meta"><span class="sex-note">Tono esperado: ' + fmtBand(res.nonBlue) + '</span></div></div></div>';
+    }
+    html += '</div><div class="result-foot"><p><span class="geno-label">Genotipos en el gen O:</span> ' +
+      res.geno.map((g) => '<span class="geno">' + esc(g.label) + '</span> ' + fmtPct(g.p)).join(' · ') + '</p></div>' +
+      '<div class="callout soft" style="margin-top:12px">' + esc((D.eggGuide && D.eggGuide.note) || '') + '</div>';
+    host.innerHTML = html;
+    const live = $('#egg-live');
+    if (live) live.textContent = ta.name + ' por ' + tb.name + ': base azul ' + fmtPct(res.blueP) + ', sin base azul ' + fmtPct(res.nonBlueP) + '.';
+  }
+  function buildEggCalc() {
+    const selA = $('#egg-A'), selB = $('#egg-B');
+    if (!selA || !selB || !D.eggTypes) return;
+    const opts = D.eggTypes.map((t) => '<option value="' + t.id + '">' + esc(t.name) + '</option>').join('');
+    selA.innerHTML = opts;
+    selB.innerHTML = opts;
+    selA.value = state.eggA;
+    selB.value = state.eggB;
+    updateEggSummary();
+    renderEggResults();
+  }
+
+  /* ------------------------------------------------------------------ *
    *  GUÍA
    * ------------------------------------------------------------------ */
   function creditsSectionHTML() {
     const groups = [];
     const byKey = {};
-    D.colors.forEach((c) => {
-      imagesFor(c.id).forEach((im) => {
+    const owners = D.colors.map((c) => ({ label: c.name, id: c.id }))
+      .concat((D.registry || []).map((e) => ({ label: e.name, id: e.imgKey || e.id })));
+    owners.forEach((o) => {
+      imagesFor(o.id).forEach((im) => {
         const key = im.src;
         if (!byKey[key]) {
           byKey[key] = { im, colors: [] };
           groups.push(byKey[key]);
         }
-        byKey[key].colors.push(c.name);
+        if (!byKey[key].colors.includes(o.label)) byKey[key].colors.push(o.label);
       });
     });
     if (!groups.length) return '';
@@ -1080,7 +1308,7 @@
         '</div></div>';
     }).join('');
     return '<article class="guide-card wide" id="creditos"><h3>Créditos de las fotos</h3>' +
-      '<p>Todas las fotos de ejemplo son de gallinas sedosas reales y se publican bajo licencias libres que permiten su reutilización con atribución. Cada imagen enlaza a su ficha original y a su licencia. Las fotos son ilustrativas: el tono exacto de un color varía con la línea, la edad, la muda y la luz.</p>' +
+      '<p>Todas las fotos de ejemplo son de gallinas y huevos reales y se publican bajo licencias libres que permiten su reutilización con atribución. Cada imagen enlaza a su ficha original y a su licencia. Las fotos son ilustrativas: el tono exacto de un color o de un huevo varía con la línea, la edad, la muda, la alimentación y la luz.</p>' +
       '<div class="credit-list">' + items + '</div></article>';
   }
 
@@ -1165,6 +1393,10 @@
         '<div class="callout soft">' + D.plumage.guide.note + ' <button type="button" class="link-btn solid" data-goto-tab="plumaje">Abrir la calculadora de plumaje →</button></div>' +
       '</article>' +
 
+      '<article class="guide-card wide"><h3>' + D.eggGuide.title + '</h3><p>' + D.eggGuide.intro + '</p><ul class="clean">' +
+        D.eggGuide.bullets.map((x) => '<li>' + x + '</li>').join('') +
+      '</ul><div class="callout soft">' + D.eggGuide.note + ' <a class="link-btn solid" href="#registro">Ir al registro y a la calculadora →</a></div></article>' +
+
       '<article class="guide-card wide"><h3>Glosario rápido</h3><dl class="glossary">' + glossaryHTML + '</dl></article>' +
 
       '<article class="guide-card wide"><h3>Fuentes y lecturas</h3><div class="source-list">' + sourcesHTML + '</div></article>' +
@@ -1216,6 +1448,7 @@
     document.addEventListener('click', (e) => {
       const g = e.target.closest('[data-goto-tab]');
       if (!g) return;
+      if (regDialog && regDialog.open) { state.registryOpenId = null; regDialog.close(); }
       setTab(g.dataset.gotoTab, { push: true, focus: true });
     });
 
@@ -1349,6 +1582,82 @@
       });
     }
 
+    // Registro de gallinas
+    const regFilters = $('#registry-filters');
+    if (regFilters) {
+      regFilters.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-reg-filter]');
+        if (!b) return;
+        state.registryFilter = b.dataset.regFilter;
+        renderRegistryFilters();
+        renderRegistryGrid();
+      });
+    }
+    const regGrid = $('#registry-grid');
+    if (regGrid) {
+      regGrid.addEventListener('click', (e) => {
+        if (e.target.closest('[data-reg-clear]')) {
+          state.registryFilter = 'todos';
+          renderRegistryFilters();
+          renderRegistryGrid();
+          return;
+        }
+        if (e.target.closest('a[href]')) return;
+        const btn = e.target.closest('[data-registry-open]');
+        if (btn) openRegistryEntry(btn.dataset.registryOpen);
+      });
+    }
+    if (regDialog) {
+      const regClose = $('#registry-dialog-close');
+      if (regClose) regClose.addEventListener('click', () => regDialog.close());
+      regDialog.addEventListener('click', (e) => {
+        if (e.target === regDialog) { regDialog.close(); return; }
+        if (e.target.closest('[data-reg-close]')) { regDialog.close(); return; }
+        const thumb = e.target.closest('[data-reg-photo]');
+        if (thumb && state.registryOpenId) {
+          const entry = registryById[state.registryOpenId];
+          const photos = registryPhotos(entry);
+          const im = photos[Number(thumb.dataset.regPhoto)];
+          if (im) {
+            const main = $('#reg-photo-main');
+            const cred = $('#reg-photo-credit');
+            if (main) main.innerHTML = imgTag(im, { sizes: '(max-width: 700px) 92vw, 640px', eager: true });
+            if (cred) cred.innerHTML = photoCaption(im);
+            $$('.dialog-thumb', regDialog).forEach((b) => {
+              const on = b === thumb;
+              b.classList.toggle('is-active', on);
+              b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+          }
+          return;
+        }
+        if (e.target.closest('[data-scroll-egg]')) {
+          state.registryOpenId = null;
+          regDialog.close();
+          syncUrl('replace');
+          const egg = $('#egg-calc');
+          if (egg) egg.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+        }
+      });
+      regDialog.addEventListener('close', () => {
+        if (state.registryOpenId) {
+          state.registryOpenId = null;
+          syncUrl('replace');
+        }
+      });
+    }
+    const eggA = $('#egg-A'), eggB = $('#egg-B');
+    if (eggA && eggB) {
+      const onEggChange = () => {
+        state.eggA = eggA.value;
+        state.eggB = eggB.value;
+        updateEggSummary();
+        renderEggResults();
+      };
+      eggA.addEventListener('change', onEggChange);
+      eggB.addEventListener('change', onEggChange);
+    }
+
     // Objetivo
     $('#target-picker').addEventListener('click', (e) => {
       const b = e.target.closest('[data-target]');
@@ -1387,6 +1696,7 @@
     }
     if (loc.pA) state.plumageA = loc.pA;
     if (loc.pB) state.plumageB = loc.pB;
+    if (loc.rid) state.registryOpenId = loc.rid;
     renderFilters();
     renderGrid();
     renderParentCard('A');
@@ -1398,8 +1708,12 @@
     renderPlumageCards();
     buildPlumageParents();
     renderPlumageResults();
+    renderRegistryFilters();
+    renderRegistryGrid();
+    buildEggCalc();
     bind();
     setTab(loc.tab, { keepScroll: true, keepUrl: true });
+    if (loc.rid) openRegistryEntry(loc.rid, { keepUrl: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
