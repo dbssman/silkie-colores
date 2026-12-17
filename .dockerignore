@@ -1,0 +1,11 @@
+.git
+.gitignore
+.dockerignore
+.DS_Store
+research
+nginx
+Dockerfile
+README.md
+*.md
+*.log
+node_modules

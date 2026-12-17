@@ -1,0 +1,9 @@
+# Investigación y material de trabajo (no se publica)
+research/
+.DS_Store
+
+# Local
+*.log
+.vercel
+.netlify
+node_modules/

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Colores de sedosas · Cheat sheet de cría</title>
+  <meta name="description" content="Guía interactiva de genética de colores de la gallina sedosa (Silkie): explora las capas, cruza dos colores y descubre qué cruzar para conseguir el que quieres.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 38c0-14 9-26 28-28-1 19-12 28-25 28"/>
+            <path d="M10 38c6-8 12-14 21-19"/>
+            <path d="M17 30l-1-6M23 25l-1-6M17 30l6-1M23 25l6-1"/>
+          </svg>
+        </div>
+        <div>
+          <p class="eyebrow">Cheat sheet de cría · Gallina sedosa (Silkie)</p>
+          <h1>Colores de <em>sedosas</em></h1>
+        </div>
+      </div>
+      <p class="lede">Elige una capa, mira su genotipo y descubre qué cruzar para conseguirla. Genética explicada para criadores, con las probabilidades de cada cruce y avisos donde la ciencia aún no lo tiene claro.</p>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones">
+        <button class="tab is-active" role="tab" aria-selected="true" aria-controls="panel-colores" data-tab="colores">Colores</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-cruzar" data-tab="cruzar">Cruzar</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-conseguir" data-tab="conseguir">Conseguir un color</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-guia" data-tab="guia">Genética 101</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap main">
+    <!-- ===================================================== COLORES -->
+    <section id="panel-colores" class="panel is-active" role="tabpanel" aria-labelledby="tab-colores">
+      <div class="section-head">
+        <div>
+          <h2>Explora las capas</h2>
+          <p class="sub">Cada tarjeta es una capa o variedad de sedosa. Toca el nombre para abrir la ficha completa; usa los botones para llevarla a la calculadora o ver cómo se consigue.</p>
+        </div>
+        <label class="search">
+          <span class="sr-only">Buscar color</span>
+          <input type="search" id="color-search" placeholder="Buscar: azul, paint, chocolate…" autocomplete="off">
+        </label>
+      </div>
+      <div class="chips" id="color-filters" role="group" aria-label="Filtrar por tipo"></div>
+      <div class="color-grid" id="color-grid"></div>
+      <div class="callout soft">
+        <strong>¿Y el resto de colores?</strong> Buff, rojo y mille fleur son colores <em>poligénicos</em> (varios genes + selección): están en las tarjetas con la etiqueta «Complejo» y su ficha explica cómo trabajarlos, pero no se calculan con proporciones exactas.
+      </div>
+    </section>
+
+    <!-- ===================================================== CRUZAR -->
+    <section id="panel-cruzar" class="panel" role="tabpanel" aria-labelledby="tab-cruzar" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Cruzar dos colores</h2>
+          <p class="sub">Elige el gallo (padre) y la gallina (madre). Si sabes que son portadores de algo, abre «Editar genotipo» y marca sus alelos ocultos.</p>
+        </div>
+      </div>
+      <div class="parents" id="parents">
+        <article class="parent-card" data-parent="A" aria-label="Padre (gallo)"></article>
+        <div class="swap-wrap">
+          <button class="swap-btn" id="swap-parents" type="button" title="Intercambiar padre y madre" aria-label="Intercambiar padre y madre">
+            <span aria-hidden="true">⇄</span>
+          </button>
+        </div>
+        <article class="parent-card" data-parent="B" aria-label="Madre (gallina)"></article>
+      </div>
+      <div id="cross-result" class="result-card" aria-live="polite"></div>
+      <div id="cross-detail"></div>
+    </section>
+
+    <!-- ===================================================== CONSEGUIR -->
+    <section id="panel-conseguir" class="panel" role="tabpanel" aria-labelledby="tab-conseguir" hidden>
+      <div class="section-head">
+        <div>
+          <h2>¿Qué cruzo para conseguir…?</h2>
+          <p class="sub">Elige el color que quieres. Te decimos qué parejas lo producen, con qué probabilidad, y qué hacer si no tienes dos ejemplares que lo lleven.</p>
+        </div>
+      </div>
+      <div class="target-picker" id="target-picker" role="group" aria-label="Elegir color objetivo"></div>
+      <div id="target-content"></div>
+    </section>
+
+    <!-- ===================================================== GUÍA -->
+    <section id="panel-guia" class="panel" role="tabpanel" aria-labelledby="tab-guia" hidden>
+      <div id="guide-content"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>Herramienta educativa.</strong> Los porcentajes son probabilidades mendelianas por huevo, calculadas gen a gen de forma independiente. Con pocos pollitos la realidad puede alejarse mucho. Colores complejos (buff, rojo, perdiz fina, mille fleur) son orientativos.</p>
+      <p class="footer-small">Hecho con cariño para criadores de sedosas · Fuentes citadas en «Genética 101».</p>
+    </div>
+  </footer>
+
+  <dialog id="color-dialog" class="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <button class="dialog-close" type="button" id="dialog-close" aria-label="Cerrar ficha">×</button>
+      <div id="dialog-body"></div>
+    </div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="genetics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
